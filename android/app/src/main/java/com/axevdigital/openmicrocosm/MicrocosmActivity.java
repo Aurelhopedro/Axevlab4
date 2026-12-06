@@ -3,8 +3,8 @@ package com.axevdigital.openmicrocosm;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.res.AssetManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -28,6 +28,10 @@ import java.util.concurrent.Executors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
+/**
+ * Activity de arranque: faz o download do content pack (primeira vez)
+ * e depois lanca a NativeRaylibActivity onde o raylib/main() corre.
+ */
 public class MicrocosmActivity extends Activity {
 
     private static final String TAG = "OpenMicrocosm";
@@ -39,17 +43,6 @@ public class MicrocosmActivity extends Activity {
     private static final String PREFS_NAME           = "microcosm_prefs";
     private static final String PREF_PACK_VERSION    = "content_pack_version";
 
-    static {
-        System.loadLibrary("microcosm_android");
-    }
-
-    private static AssetManager assetManager;
-    private static String       nativeDataDir;  // renomeado de dataDir para evitar conflito
-
-    public static AssetManager getAssetManager()   { return assetManager; }
-    public static String       getNativeDataDir()  { return nativeDataDir; }  // renomeado de getDataDir()
-
-    // ── UI de loading ─────────────────────────────────────────────────────────
     private LinearLayout loadingLayout;
     private TextView     loadingText;
     private ProgressBar  progressBar;
@@ -57,7 +50,6 @@ public class MicrocosmActivity extends Activity {
     private final Handler         mainHandler = new Handler(Looper.getMainLooper());
     private final ExecutorService executor    = Executors.newSingleThreadExecutor();
 
-    // ── Lifecycle ─────────────────────────────────────────────────────────────
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -70,18 +62,17 @@ public class MicrocosmActivity extends Activity {
             View.SYSTEM_UI_FLAG_HIDE_NAVIGATION |
             View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
 
-        assetManager  = getAssets();
-        nativeDataDir = getFilesDir().getAbsolutePath();
-
         showLoadingScreen();
         executor.execute(this::checkAndDownloadContentPack);
     }
 
-    @Override protected void onPause()   { super.onPause();   nativePause(); }
-    @Override protected void onResume()  { super.onResume();  nativeResume(); }
-    @Override protected void onDestroy() { super.onDestroy(); nativeDestroy(); executor.shutdown(); }
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        executor.shutdown();
+    }
 
-    // ── Ecrã de loading ───────────────────────────────────────────────────────
+    // ── Ecra de loading ───────────────────────────────────────────────────────
     private void showLoadingScreen() {
         loadingLayout = new LinearLayout(this);
         loadingLayout.setOrientation(LinearLayout.VERTICAL);
@@ -110,7 +101,6 @@ public class MicrocosmActivity extends Activity {
         mainHandler.post(() -> { if (loadingText != null) loadingText.setText(msg); });
     }
 
-    // Renomeado de setProgress() — Activity.setProgress() é final
     private void setDownloadProgress(int percent) {
         mainHandler.post(() -> {
             if (progressBar != null) {
@@ -121,31 +111,32 @@ public class MicrocosmActivity extends Activity {
         });
     }
 
-    // ── Download / extracção ──────────────────────────────────────────────────
+    // ── Download / extraccao ──────────────────────────────────────────────────
     private void checkAndDownloadContentPack() {
         SharedPreferences prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         int installedVersion = prefs.getInt(PREF_PACK_VERSION, 0);
-        File contentDir = new File(nativeDataDir, "assets/content/base");
+        String dataDir = getFilesDir().getAbsolutePath();
+        File contentDir = new File(dataDir, "assets/content/base");
 
         if (installedVersion >= CONTENT_PACK_VERSION && contentDir.exists()) {
-            Log.i(TAG, "Content pack v" + installedVersion + " já instalado.");
-            launchEngine();
+            Log.i(TAG, "Content pack v" + installedVersion + " ja instalado.");
+            launchEngine(dataDir);
             return;
         }
 
-        setLoadingMessage("A descarregar conteúdo… (primeira vez, ~5 MB)");
+        setLoadingMessage("A descarregar conteudo… (primeira vez, ~5 MB)");
         try {
             File zipFile = new File(getCacheDir(), "content-base.zip");
             downloadFile(CONTENT_PACK_URL, zipFile);
 
             setLoadingMessage("A extrair ficheiros…");
-            extractZip(zipFile, new File(nativeDataDir, "assets"));
+            extractZip(zipFile, new File(dataDir, "assets"));
             //noinspection ResultOfMethodCallIgnored
             zipFile.delete();
 
             prefs.edit().putInt(PREF_PACK_VERSION, CONTENT_PACK_VERSION).apply();
             Log.i(TAG, "Content pack instalado com sucesso.");
-            launchEngine();
+            launchEngine(dataDir);
 
         } catch (Exception e) {
             Log.e(TAG, "Falha no download do content pack", e);
@@ -183,7 +174,7 @@ public class MicrocosmActivity extends Activity {
             while ((entry = zis.getNextEntry()) != null) {
                 File f = new File(destDir, entry.getName());
                 if (!f.getCanonicalPath().startsWith(destDir.getCanonicalPath()))
-                    throw new SecurityException("Zip-slip detectado: " + entry.getName());
+                    throw new SecurityException("Zip-slip: " + entry.getName());
                 if (entry.isDirectory()) {
                     //noinspection ResultOfMethodCallIgnored
                     f.mkdirs();
@@ -203,9 +194,9 @@ public class MicrocosmActivity extends Activity {
 
     private void showDownloadError(String msg) {
         new AlertDialog.Builder(this)
-            .setTitle("Sem conteúdo")
-            .setMessage("Não foi possível descarregar o conteúdo do laboratório.\n\n"
-                        + msg + "\n\nVerifica a ligação à internet e tenta de novo.")
+            .setTitle("Sem conteudo")
+            .setMessage("Nao foi possivel descarregar o conteudo do laboratorio.\n\n"
+                        + CONTENT_PACK_URL + "\n\nVerifica a ligacao a internet e tenta de novo.")
             .setPositiveButton("Tentar de novo",
                 (d, w) -> executor.execute(this::checkAndDownloadContentPack))
             .setNegativeButton("Sair", (d, w) -> finish())
@@ -213,19 +204,15 @@ public class MicrocosmActivity extends Activity {
             .show();
     }
 
-    // ── Lançar motor nativo ───────────────────────────────────────────────────
-    private void launchEngine() {
+    // ── Lancar motor nativo (NativeActivity + raylib) ─────────────────────────
+    private void launchEngine(String dataDir) {
         mainHandler.post(() -> {
             setLoadingMessage("A carregar motor…");
-            nativeSetActivity(this, assetManager, nativeDataDir);
-            MicrocosmSurfaceView view = new MicrocosmSurfaceView(this);
-            setContentView(view);
+            // Passa o dataDir como extra para a NativeActivity ler antes do main()
+            Intent intent = new Intent(this, NativeRaylibActivity.class);
+            intent.putExtra("data_dir", dataDir);
+            startActivity(intent);
+            finish(); // fecha esta Activity — a NativeActivity toma conta do ecra
         });
     }
-
-    // ── JNI ───────────────────────────────────────────────────────────────────
-    public static native void nativeSetActivity(Activity activity, AssetManager am, String dataDir);
-    public static native void nativePause();
-    public static native void nativeResume();
-    public static native void nativeDestroy();
 }
