@@ -29,8 +29,8 @@ android {
 
     externalNativeBuild {
         cmake {
-            // Aponta directamente para o CMakeLists.txt raiz do repositório
-            path "../../../../CMakeLists.txt"
+            // build.gradle está em android/app/ → raiz do repo está 2 níveis acima
+            path "../../CMakeLists.txt"
             version "3.22.1"
         }
     }
