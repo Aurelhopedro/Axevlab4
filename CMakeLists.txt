@@ -7,7 +7,6 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 option(BIO_NATIVE    "Compilar con -march=native (SIMD de la CPU local)" ON)
-# Distribución: sin native, una base de CPU que corra en cualquier máquina de la última década.
 set(BIO_ARCH "" CACHE STRING "Arquitectura base si BIO_NATIVE=OFF (p. ej. x86-64-v2)")
 option(BIO_PROFILING "Habilitar el profiler Tracy" OFF)
 option(BIO_PROFILE_LITE "Tiempos por PROFILE_SCOPE sin Tracy (microcosm_bench los imprime)" OFF)
@@ -25,51 +24,50 @@ endif()
 # ---------------------------------------------------------------------------
 include(FetchContent)
 set(FETCHCONTENT_UPDATES_DISCONNECTED ON)
-# Algunas deps declaran cmake_minimum_required antiguos; CMake 4 los rechaza.
-set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
 
-# raylib: ventana, input, render 2D/3D batcheado, audio.
+# DOWNLOAD_EXTRACT_TIMESTAMP foi introduzido no CMake 3.24.
+# No CMake 3.22 (NDK 26) suprimimos o warning com a policy CMP0135.
+if(POLICY CMP0135)
+    cmake_policy(SET CMP0135 NEW)
+else()
+    # CMake < 3.24: não suporta DOWNLOAD_EXTRACT_TIMESTAMP — não é necessário.
+    set(FETCHCONTENT_DOWNLOAD_EXTRACT_TIMESTAMP_SUPPORTED OFF)
+endif()
+
+# Algunas deps declaran cmake_minimum_required antiguos; CMake 4 los rechaza.
+if(POLICY CMP0048)
+    cmake_policy(SET CMP0048 NEW)
+endif()
+
+# raylib
 set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 if(BIO_ANDROID)
-    # Android usa OpenGL ES 3.0
     set(OPENGL_VERSION "3.0" CACHE STRING "" FORCE)
     set(PLATFORM "Android" CACHE STRING "" FORCE)
 else()
-    # Fase 14: contexto OpenGL 4.3 para los compute shaders de XPBD (los shaders siguen en GLSL 330).
     set(OPENGL_VERSION "4.3" CACHE STRING "" FORCE)
 endif()
-set(BUILD_GAMES    OFF CACHE BOOL "" FORCE)
+set(BUILD_GAMES OFF CACHE BOOL "" FORCE)
 FetchContent_Declare(raylib
     URL https://github.com/raysan5/raylib/archive/refs/tags/5.5.tar.gz
-    DOWNLOAD_EXTRACT_TIMESTAMP TRUE
     SYSTEM
     EXCLUDE_FROM_ALL)
 
-# EnTT: ECS para entidades de alto nivel (organismos, colonias, items...).
-# Las partículas masivas NO van en el ECS: viven en arrays SoA (ver sim/particles.hpp).
 FetchContent_Declare(EnTT
     URL https://github.com/skypjack/entt/archive/refs/tags/v3.14.0.tar.gz
-    DOWNLOAD_EXTRACT_TIMESTAMP TRUE
     SYSTEM
     EXCLUDE_FROM_ALL)
 
-# Dear ImGui (rama docking): UI del laboratorio (paneles acoplables). El backend de raylib es
-# propio (src/ui/imgui_raylib.cpp): no se usa rlImGui.
 FetchContent_Declare(imgui
     URL https://github.com/ocornut/imgui/archive/refs/tags/v1.91.9b-docking.tar.gz
-    DOWNLOAD_EXTRACT_TIMESTAMP TRUE
     SOURCE_SUBDIR _no_cmake)
 
-# ImPlot: gráficos en vivo del laboratorio (fase 13). Compila contra la ImGui de arriba.
 FetchContent_Declare(implot
     URL https://github.com/epezent/implot/archive/refs/tags/v1.0.tar.gz
-    DOWNLOAD_EXTRACT_TIMESTAMP TRUE
     SOURCE_SUBDIR _no_cmake)
 
-# toml++: datos de las especies con sus fuentes (assets/species/*.toml). Solo encabezados.
 FetchContent_Declare(tomlplusplus
     URL https://github.com/marzer/tomlplusplus/archive/refs/tags/v3.4.0.tar.gz
-    DOWNLOAD_EXTRACT_TIMESTAMP TRUE
     SYSTEM
     EXCLUDE_FROM_ALL)
 
@@ -78,22 +76,19 @@ FetchContent_MakeAvailable(raylib EnTT imgui implot tomlplusplus)
 if(BIO_PROFILING)
     set(TRACY_ENABLE ON CACHE BOOL "" FORCE)
     FetchContent_Declare(tracy
-        URL https://github.com/wolfpld/tracy/archive/refs/tags/v0.11.1.tar.gz
-        DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
+        URL https://github.com/wolfpld/tracy/archive/refs/tags/v0.11.1.tar.gz)
     FetchContent_MakeAvailable(tracy)
 endif()
 
 if(BIO_BUILD_TESTS AND NOT BIO_ANDROID)
     FetchContent_Declare(doctest
-        URL https://github.com/doctest/doctest/archive/refs/tags/v2.4.11.tar.gz
-        DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
+        URL https://github.com/doctest/doctest/archive/refs/tags/v2.4.11.tar.gz)
     FetchContent_MakeAvailable(doctest)
 endif()
 
 if(NOT BIO_ANDROID)
     find_package(OpenMP REQUIRED)
     if(MINGW)
-        # find_package elige libgomp.dll.a (la DLL); el paquete de Windows no debe depender de ella.
         find_library(BIO_GOMP_STATIC NAMES libgomp.a REQUIRED)
         set_property(TARGET OpenMP::OpenMP_CXX PROPERTY INTERFACE_LINK_LIBRARIES "${BIO_GOMP_STATIC};pthread")
     endif()
@@ -106,7 +101,6 @@ add_library(bio_options INTERFACE)
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(bio_options INTERFACE -Wall -Wextra -Wpedantic)
     if(BIO_ANDROID)
-        # Android NDK: sem -march=native, sem -ffast-math para compatibilidade
         target_compile_options(bio_options INTERFACE $<$<CONFIG:Release,RelWithDebInfo>:-O2>)
     elseif(BIO_STRICT_FP)
         target_compile_options(bio_options INTERFACE $<$<CONFIG:Release,RelWithDebInfo>:-O3 -ffp-contract=off>)
@@ -128,7 +122,7 @@ if(NOT BIO_ANDROID)
 endif()
 
 # ---------------------------------------------------------------------------
-# biosim: simulación sin dependencias de render (la usan el juego y los tests)
+# biosim
 # ---------------------------------------------------------------------------
 add_library(biosim STATIC
     src/core/paths.cpp
@@ -216,14 +210,12 @@ add_library(biosim STATIC
     src/game/export.cpp)
 
 target_include_directories(biosim PUBLIC src ${CMAKE_BINARY_DIR}/generated)
-# Assets del árbol de fuentes: respaldo para desarrollo (instalado, se usan los de junto al ejecutable).
 target_compile_definitions(biosim PRIVATE BIO_ASSET_DIR="${CMAKE_SOURCE_DIR}/assets")
 
 if(BIO_ANDROID)
     target_compile_definitions(biosim PUBLIC BIO_ANDROID)
 endif()
 
-# Procedencia de cada corrida (versión, commit, flags): la exportación la registra.
 set(bio_flags "${CMAKE_BUILD_TYPE}")
 if(BIO_ANDROID)
     string(APPEND bio_flags " android-arm64")
@@ -259,7 +251,7 @@ elseif(BIO_PROFILE_LITE)
 endif()
 
 # ---------------------------------------------------------------------------
-# Android: biblioteca nativa partilhada (microcosm_android.so)
+# Android: biblioteca nativa partilhada
 # ---------------------------------------------------------------------------
 if(BIO_ANDROID)
     add_library(imgui_lib STATIC
@@ -342,7 +334,6 @@ add_executable(microcosm
     src/render/triangle_batch.cpp
     src/gpu/gpu_substep_solver.cpp)
 
-# Dear ImGui como biblioteca aparte: sus fuentes no pasan por nuestros warnings.
 add_library(imgui_lib STATIC
     ${imgui_SOURCE_DIR}/imgui.cpp
     ${imgui_SOURCE_DIR}/imgui_draw.cpp
@@ -352,27 +343,19 @@ add_library(imgui_lib STATIC
     ${implot_SOURCE_DIR}/implot_items.cpp)
 target_include_directories(imgui_lib SYSTEM PUBLIC ${imgui_SOURCE_DIR} ${implot_SOURCE_DIR})
 
-# Fase 19: medición del paso de simulación (ms/paso, desglose, checksum; --gpu como la app) y
-# del dibujo (--render).
 add_executable(microcosm_bench bench/microcosm_bench.cpp src/gpu/gpu_substep_solver.cpp
     src/render/renderer.cpp src/render/photo.cpp src/render/minerals.cpp src/render/tissue_renderer.cpp src/render/field_overlay.cpp
     src/render/cell_renderer.cpp src/render/instanced_particles.cpp src/render/population_layer.cpp src/render/structure_renderer.cpp
     src/render/triangle_batch.cpp)
 target_link_libraries(microcosm_bench PRIVATE biosim raylib)
-# Experimentos por lote sin ventana (fase P1): solo biosim.
 add_executable(microcosm_batch bench/microcosm_batch.cpp)
 target_link_libraries(microcosm_batch PRIVATE biosim)
 
-# SYSTEM: los warnings de headers de terceros no son nuestros.
 target_link_libraries(microcosm PRIVATE biosim raylib imgui_lib)
-# Ícono del .exe (Windows): un recurso con el .ico de assets/icon. En la ventana lo pone la app
-# (SetWindowIcon), en Linux también el lanzador (packaging/linux).
 if(WIN32)
     set(MICROCOSM_ICON_ICO ${CMAKE_SOURCE_DIR}/assets/icon/icon.ico)
     configure_file(assets/icon/microcosm.rc.in ${CMAKE_BINARY_DIR}/microcosm.rc @ONLY)
     target_sources(microcosm PRIVATE ${CMAKE_BINARY_DIR}/microcosm.rc)
-    # En Release, aplicación gráfica: sin la consola de logs al abrirla (Debug y profile la
-    # conservan). Se sigue entrando por main().
     if(MSVC)
         target_link_options(microcosm PRIVATE
             $<$<CONFIG:Release,MinSizeRel>:/SUBSYSTEM:WINDOWS>
@@ -383,25 +366,17 @@ if(WIN32)
 endif()
 
 if(ipo_ok)
-    # Todos los que enlazan biosim: MinGW no enlaza objetos LTO con otros sin LTO (las mismas
-    # plantillas salen en secciones COMDAT distintas y chocan como definiciones múltiples).
     set_property(TARGET biosim microcosm microcosm_bench microcosm_batch
                  PROPERTY INTERPROCEDURAL_OPTIMIZATION_RELEASE ON)
 endif()
 
-# ---------------------------------------------------------------------------
-# Instalación y paquetes (MVP: distribución). El ejecutable busca assets/ a su lado
-# (core/paths), así que se instala todo en la misma carpeta.
-# ---------------------------------------------------------------------------
 install(TARGETS microcosm RUNTIME DESTINATION .)
 install(DIRECTORY assets DESTINATION .)
 install(FILES README.md LICENSE DESTINATION . OPTIONAL)
 if(NOT WIN32)
-    # Lanzador del escritorio y su ícono (ver packaging/linux: se copian a ~/.local/share).
     install(FILES packaging/linux/openmicrocosm.desktop DESTINATION .)
     install(FILES assets/icon/icon-256.png DESTINATION . RENAME openmicrocosm.png)
 endif()
-# Las licencias de lo que va enlazado en el ejecutable (zlib y MIT piden acompañar el aviso).
 install(FILES ${raylib_SOURCE_DIR}/LICENSE DESTINATION licenses RENAME raylib.txt)
 install(FILES ${raylib_SOURCE_DIR}/src/external/glfw/LICENSE.md DESTINATION licenses RENAME glfw.txt)
 install(FILES ${imgui_SOURCE_DIR}/LICENSE.txt DESTINATION licenses RENAME imgui.txt)
@@ -409,14 +384,11 @@ install(FILES ${implot_SOURCE_DIR}/LICENSE DESTINATION licenses RENAME implot.tx
 install(FILES ${entt_SOURCE_DIR}/LICENSE DESTINATION licenses RENAME entt.txt)
 install(FILES ${tomlplusplus_SOURCE_DIR}/LICENSE DESTINATION licenses RENAME tomlplusplus.txt)
 if(MINGW)
-    # printf de C99 (%zu): el de MSVCRT no lo entiende.
     target_compile_definitions(bio_options INTERFACE __USE_MINGW_ANSI_STDIO=1)
 endif()
 option(BIO_STATIC_RUNTIME "Enlazar estáticas libstdc++, libgcc y libgomp (paquetes)" OFF)
 if(BIO_STATIC_RUNTIME AND NOT WIN32 AND CMAKE_CXX_COMPILER_ID MATCHES "GNU")
-    # El paquete de Linux no depende de la versión de libstdc++ ni de que esté libgomp instalada.
     target_link_options(bio_options INTERFACE -static-libstdc++ -static-libgcc)
-    # libgomp.a está en la carpeta interna del compilador, no en las rutas estándar.
     execute_process(COMMAND ${CMAKE_CXX_COMPILER} -print-file-name=libgomp.a
                     OUTPUT_VARIABLE BIO_GOMP_STATIC OUTPUT_STRIP_TRAILING_WHITESPACE)
     if(IS_ABSOLUTE "${BIO_GOMP_STATIC}" AND EXISTS "${BIO_GOMP_STATIC}")
@@ -424,8 +396,6 @@ if(BIO_STATIC_RUNTIME AND NOT WIN32 AND CMAKE_CXX_COMPILER_ID MATCHES "GNU")
     endif()
 endif()
 if(WIN32 AND CMAKE_CXX_COMPILER_ID MATCHES "GNU")
-    # Que ningún ejecutable dependa de las DLL de MinGW (libstdc++, libgcc, libgomp) en la máquina
-    # destino.
     target_link_options(bio_options INTERFACE -static -static-libgcc -static-libstdc++)
 endif()
 set(CPACK_PACKAGE_NAME "OpenMicrocosm")
@@ -449,23 +419,11 @@ if(BIO_BUILD_TESTS)
     set(BIO_TEST_SOURCES tests/test_main.cpp tests/test_medium.cpp tests/test_cells.cpp tests/test_player.cpp tests/test_lifecycle.cpp tests/test_run.cpp tests/test_genome.cpp tests/test_ecosystem.cpp tests/test_interactions.cpp tests/test_biomes.cpp tests/test_dish.cpp tests/test_minerals.cpp tests/test_algae.cpp tests/test_inspect.cpp tests/test_nutrients.cpp tests/test_plasmodium.cpp tests/test_plate_spec.cpp tests/test_stain.cpp tests/test_measure.cpp tests/test_budget.cpp tests/test_render_lod.cpp tests/test_body_plan.cpp tests/test_parameters.cpp tests/test_scene.cpp tests/test_physiology.cpp tests/test_validation.cpp tests/test_content.cpp tests/test_animal_cells.cpp tests/test_preparations.cpp tests/test_cell_physiology.cpp tests/test_culture.cpp tests/test_program.cpp tests/test_culture_run.cpp tests/test_gause.cpp tests/test_experiment.cpp tests/test_chemostat.cpp tests/test_lessons.cpp tests/test_reagents.cpp tests/test_plate_program.cpp tests/test_timelapse.cpp tests/test_glossary.cpp tests/test_candidates.cpp tests/test_silhouette.cpp tests/test_mechanics.cpp tests/test_sperm.cpp)
     add_executable(microcosm_tests ${BIO_TEST_SOURCES})
     target_link_libraries(microcosm_tests PRIVATE biosim doctest::doctest)
-    # Rápidos (~1 min): la verificación de cada cambio. Largos: ecosistemas, conservación en
-    # corridas largas, determinismo con muchos pasos. Validación: contra resultados publicados.
     add_test(NAME bio_tests_rapidos COMMAND microcosm_tests --test-suite-exclude=largos,validacion,paquetes)
     set_tests_properties(bio_tests_rapidos PROPERTIES LABELS rapidos)
-    # Paquetes de contenido: en su propio proceso (cargar seres de prueba cambia el registro global).
-    # Corre junto a los rápidos (ctest -j): con pocos hilos y espera pasiva, así los dos procesos no
-    # se pisan girando en las barreras de OpenMP (se volvían 10 veces más lentos).
     add_test(NAME bio_tests_paquetes COMMAND microcosm_tests --test-suite=paquetes)
     set_tests_properties(bio_tests_paquetes PROPERTIES LABELS rapidos
                          ENVIRONMENT "OMP_NUM_THREADS=2;OMP_WAIT_POLICY=passive")
-    # Largos y validación: un proceso por caso (el k-ésimo por nombre), para correrlos en paralelo
-    # con `ctest -L largos -j4` sin cambiar ningún test. En un solo proceso tardaban ~25 min: muchos
-    # casos son casi seriales (mundos chicos, la corrida de 1 hilo de los de determinismo) y la
-    # máquina quedaba ociosa. El último proceso corre del k en adelante: un caso nuevo nunca queda
-    # afuera aunque el recuento esté viejo (se recuenta al cambiar los tests). Cada proceso usa 4
-    # hilos (el resultado no depende de la cantidad; los de determinismo fijan los suyos) y espera
-    # pasiva de OpenMP, para que los procesos no se roben núcleos girando.
     set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${BIO_TEST_SOURCES})
     foreach(suite largos validacion)
         set(count 0)
