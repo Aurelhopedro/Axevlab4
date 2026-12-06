@@ -3,6 +3,7 @@ package com.axevdigital.openmicrocosm;
 import android.app.NativeActivity;
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
@@ -15,19 +16,41 @@ import android.view.WindowManager;
  */
 public class NativeRaylibActivity extends NativeActivity {
 
+    private static final String TAG = "OpenMicrocosm";
+    private static boolean libraryLoaded = false;
+
     static {
-        System.loadLibrary("microcosm_android");
+        try {
+            System.loadLibrary("microcosm_android");
+            libraryLoaded = true;
+            Log.i("OpenMicrocosm", "microcosm_android.so carregado com sucesso");
+        } catch (UnsatisfiedLinkError e) {
+            Log.e("OpenMicrocosm", "ERRO ao carregar microcosm_android.so: " + e.getMessage());
+        } catch (Throwable t) {
+            Log.e("OpenMicrocosm", "ERRO inesperado ao carregar .so: " + t.getMessage());
+        }
     }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        Log.i(TAG, "NativeRaylibActivity.onCreate() — libraryLoaded=" + libraryLoaded);
+
+        if (!libraryLoaded) {
+            Log.e(TAG, "Biblioteca nao carregada — abortando NativeRaylibActivity");
+            finish();
+            return;
+        }
+
         // Ler dataDir do Intent antes de super.onCreate() iniciar o main() nativo
         Intent intent = getIntent();
         if (intent != null && intent.hasExtra("MICROCOSM_DATA_DIR")) {
             String dataDir = intent.getStringExtra("MICROCOSM_DATA_DIR");
             if (dataDir != null) {
+                Log.i(TAG, "MICROCOSM_DATA_DIR = " + dataDir);
                 setEnv("MICROCOSM_DATA_DIR", dataDir);
             }
+        } else {
+            Log.w(TAG, "MICROCOSM_DATA_DIR nao recebido no Intent!");
         }
 
         requestWindowFeature(Window.FEATURE_NO_TITLE);
@@ -35,7 +58,15 @@ public class NativeRaylibActivity extends NativeActivity {
             WindowManager.LayoutParams.FLAG_FULLSCREEN |
             WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
-        super.onCreate(savedInstanceState);
+        try {
+            Log.i(TAG, "A chamar super.onCreate()...");
+            super.onCreate(savedInstanceState);
+            Log.i(TAG, "super.onCreate() concluido");
+        } catch (Throwable t) {
+            Log.e(TAG, "CRASH em super.onCreate(): " + t.getMessage());
+            finish();
+            return;
+        }
 
         getWindow().getDecorView().setSystemUiVisibility(
             View.SYSTEM_UI_FLAG_FULLSCREEN |
