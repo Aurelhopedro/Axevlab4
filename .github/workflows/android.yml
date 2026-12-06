@@ -6,6 +6,7 @@ on:
     paths:
       - 'android/**'
       - 'src/**'
+      - 'tools/fix_icons.py'
       - 'CMakeLists.txt'
       - '.github/workflows/android.yml'
   pull_request:
@@ -27,17 +28,12 @@ jobs:
         with:
           fetch-depth: 1
 
-      - name: Fix launcher icons (base64 text -> real PNG)
+      - name: Fix launcher icons (validar PNG, gerar se estiver corrompido)
         run: |
-          # Os ic_launcher.png do repo estao guardados como texto base64, nao como PNG binario.
-          # O AAPT2 do build release (que otimiza PNGs) falha com isso. Decodifica se necessario.
-          for f in android/app/src/main/res/mipmap-*/ic_launcher.png; do
-            if ! head -c 8 "$f" | grep -aq 'PNG'; then
-              echo "Decodificando $f"
-              base64 -d "$f" > "$f.tmp" && mv "$f.tmp" "$f"
-            fi
-            file "$f" || true
-          done
+          # Os ic_launcher.png do repo estavam corrompidos (texto base64 com dados invalidos).
+          # O AAPT2 do build release (que otimiza PNGs) falha com isso.
+          python3 tools/fix_icons.py android/app/src/main/res
+          file android/app/src/main/res/mipmap-*/ic_launcher.png || true
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
