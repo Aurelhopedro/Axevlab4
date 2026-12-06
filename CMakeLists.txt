@@ -9,54 +9,39 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 option(BIO_NATIVE    "Compilar con -march=native (SIMD de la CPU local)" ON)
 set(BIO_ARCH "" CACHE STRING "Arquitectura base si BIO_NATIVE=OFF (p. ej. x86-64-v2)")
 option(BIO_PROFILING "Habilitar el profiler Tracy" OFF)
-option(BIO_PROFILE_LITE "Tiempos por PROFILE_SCOPE sin Tracy (microcosm_bench los imprime)" OFF)
-option(BIO_STRICT_FP "IEEE estricto (sin -ffast-math ni FMA): checksums de microcosm_bench comparables" OFF)
+option(BIO_PROFILE_LITE "Tiempos por PROFILE_SCOPE sin Tracy" OFF)
+option(BIO_STRICT_FP "IEEE estricto (sin -ffast-math ni FMA)" OFF)
 option(BIO_BUILD_TESTS "Compilar los tests (doctest)" ON)
 option(BIO_ANDROID "Compilar para Android (NDK)" OFF)
 
-# Detectar Android automáticamente quando o toolchain NDK está ativo
+# Detectar Android automaticamente
 if(CMAKE_SYSTEM_NAME STREQUAL "Android" OR ANDROID)
     set(BIO_ANDROID ON)
 endif()
 
 # ---------------------------------------------------------------------------
-# Dependencias
+# Dependencias via FetchContent
 # ---------------------------------------------------------------------------
 include(FetchContent)
 set(FETCHCONTENT_UPDATES_DISCONNECTED ON)
 
-# DOWNLOAD_EXTRACT_TIMESTAMP foi introduzido no CMake 3.24.
-# No CMake 3.22 (NDK 26) suprimimos o warning com a policy CMP0135.
-if(POLICY CMP0135)
-    cmake_policy(SET CMP0135 NEW)
-else()
-    # CMake < 3.24: não suporta DOWNLOAD_EXTRACT_TIMESTAMP — não é necessário.
-    set(FETCHCONTENT_DOWNLOAD_EXTRACT_TIMESTAMP_SUPPORTED OFF)
-endif()
-
-# Algunas deps declaran cmake_minimum_required antiguos; CMake 4 los rechaza.
-if(POLICY CMP0048)
-    cmake_policy(SET CMP0048 NEW)
-endif()
-
-# raylib
+# CMake 3.22 nao suporta SYSTEM nem EXCLUDE_FROM_ALL no FetchContent_Declare.
+# Usamos apenas URL — compativel com todas as versoes.
 set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(BUILD_GAMES    OFF CACHE BOOL "" FORCE)
+
 if(BIO_ANDROID)
     set(OPENGL_VERSION "3.0" CACHE STRING "" FORCE)
     set(PLATFORM "Android" CACHE STRING "" FORCE)
 else()
     set(OPENGL_VERSION "4.3" CACHE STRING "" FORCE)
 endif()
-set(BUILD_GAMES OFF CACHE BOOL "" FORCE)
+
 FetchContent_Declare(raylib
-    URL https://github.com/raysan5/raylib/archive/refs/tags/5.5.tar.gz
-    SYSTEM
-    EXCLUDE_FROM_ALL)
+    URL https://github.com/raysan5/raylib/archive/refs/tags/5.5.tar.gz)
 
 FetchContent_Declare(EnTT
-    URL https://github.com/skypjack/entt/archive/refs/tags/v3.14.0.tar.gz
-    SYSTEM
-    EXCLUDE_FROM_ALL)
+    URL https://github.com/skypjack/entt/archive/refs/tags/v3.14.0.tar.gz)
 
 FetchContent_Declare(imgui
     URL https://github.com/ocornut/imgui/archive/refs/tags/v1.91.9b-docking.tar.gz
@@ -67,9 +52,7 @@ FetchContent_Declare(implot
     SOURCE_SUBDIR _no_cmake)
 
 FetchContent_Declare(tomlplusplus
-    URL https://github.com/marzer/tomlplusplus/archive/refs/tags/v3.4.0.tar.gz
-    SYSTEM
-    EXCLUDE_FROM_ALL)
+    URL https://github.com/marzer/tomlplusplus/archive/refs/tags/v3.4.0.tar.gz)
 
 FetchContent_MakeAvailable(raylib EnTT imgui implot tomlplusplus)
 
@@ -95,7 +78,7 @@ if(NOT BIO_ANDROID)
 endif()
 
 # ---------------------------------------------------------------------------
-# Opciones de compilación comunes
+# Opcoes de compilacao
 # ---------------------------------------------------------------------------
 add_library(bio_options INTERFACE)
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
@@ -230,9 +213,14 @@ if(BIO_STRICT_FP)
 else()
     string(APPEND bio_flags " fast-math")
 endif()
+
 add_custom_target(bio_build_info
-    COMMAND ${CMAKE_COMMAND} -DSRC=${CMAKE_SOURCE_DIR} -DOUT=${CMAKE_BINARY_DIR}/generated/build_info.hpp
-            -DVERSION=${PROJECT_VERSION} "-DFLAGS=${bio_flags}" -P ${CMAKE_SOURCE_DIR}/cmake/build_info.cmake
+    COMMAND ${CMAKE_COMMAND}
+            -DSRC=${CMAKE_SOURCE_DIR}
+            -DOUT=${CMAKE_BINARY_DIR}/generated/build_info.hpp
+            -DVERSION=${PROJECT_VERSION}
+            "-DFLAGS=${bio_flags}"
+            -P ${CMAKE_SOURCE_DIR}/cmake/build_info.cmake
     BYPRODUCTS ${CMAKE_BINARY_DIR}/generated/build_info.hpp
     COMMENT "Procedencia de la build")
 add_dependencies(biosim bio_build_info)
@@ -251,7 +239,7 @@ elseif(BIO_PROFILE_LITE)
 endif()
 
 # ---------------------------------------------------------------------------
-# Android: biblioteca nativa partilhada
+# Android: .so nativa
 # ---------------------------------------------------------------------------
 if(BIO_ANDROID)
     add_library(imgui_lib STATIC
@@ -261,7 +249,7 @@ if(BIO_ANDROID)
         ${imgui_SOURCE_DIR}/imgui_widgets.cpp
         ${implot_SOURCE_DIR}/implot.cpp
         ${implot_SOURCE_DIR}/implot_items.cpp)
-    target_include_directories(imgui_lib SYSTEM PUBLIC ${imgui_SOURCE_DIR} ${implot_SOURCE_DIR})
+    target_include_directories(imgui_lib PUBLIC ${imgui_SOURCE_DIR} ${implot_SOURCE_DIR})
 
     add_library(microcosm_android SHARED
         android/app/src/main/cpp/android_main.cpp)
@@ -272,20 +260,15 @@ if(BIO_ANDROID)
     find_library(GLESv3-lib GLESv3)
 
     target_link_libraries(microcosm_android
-        biosim
-        raylib
-        imgui_lib
-        ${log-lib}
-        ${android-lib}
-        ${EGL-lib}
-        ${GLESv3-lib})
+        biosim raylib imgui_lib
+        ${log-lib} ${android-lib} ${EGL-lib} ${GLESv3-lib})
 
     target_include_directories(microcosm_android PRIVATE src)
     return()
 endif()
 
 # ---------------------------------------------------------------------------
-# Ejecutable (desktop)
+# Desktop
 # ---------------------------------------------------------------------------
 add_executable(microcosm
     src/main.cpp
@@ -341,17 +324,23 @@ add_library(imgui_lib STATIC
     ${imgui_SOURCE_DIR}/imgui_widgets.cpp
     ${implot_SOURCE_DIR}/implot.cpp
     ${implot_SOURCE_DIR}/implot_items.cpp)
-target_include_directories(imgui_lib SYSTEM PUBLIC ${imgui_SOURCE_DIR} ${implot_SOURCE_DIR})
+target_include_directories(imgui_lib PUBLIC ${imgui_SOURCE_DIR} ${implot_SOURCE_DIR})
 
-add_executable(microcosm_bench bench/microcosm_bench.cpp src/gpu/gpu_substep_solver.cpp
-    src/render/renderer.cpp src/render/photo.cpp src/render/minerals.cpp src/render/tissue_renderer.cpp src/render/field_overlay.cpp
-    src/render/cell_renderer.cpp src/render/instanced_particles.cpp src/render/population_layer.cpp src/render/structure_renderer.cpp
+add_executable(microcosm_bench
+    bench/microcosm_bench.cpp
+    src/gpu/gpu_substep_solver.cpp
+    src/render/renderer.cpp src/render/photo.cpp src/render/minerals.cpp
+    src/render/tissue_renderer.cpp src/render/field_overlay.cpp
+    src/render/cell_renderer.cpp src/render/instanced_particles.cpp
+    src/render/population_layer.cpp src/render/structure_renderer.cpp
     src/render/triangle_batch.cpp)
 target_link_libraries(microcosm_bench PRIVATE biosim raylib)
+
 add_executable(microcosm_batch bench/microcosm_batch.cpp)
 target_link_libraries(microcosm_batch PRIVATE biosim)
 
 target_link_libraries(microcosm PRIVATE biosim raylib imgui_lib)
+
 if(WIN32)
     set(MICROCOSM_ICON_ICO ${CMAKE_SOURCE_DIR}/assets/icon/icon.ico)
     configure_file(assets/icon/microcosm.rc.in ${CMAKE_BINARY_DIR}/microcosm.rc @ONLY)
@@ -383,10 +372,11 @@ install(FILES ${imgui_SOURCE_DIR}/LICENSE.txt DESTINATION licenses RENAME imgui.
 install(FILES ${implot_SOURCE_DIR}/LICENSE DESTINATION licenses RENAME implot.txt)
 install(FILES ${entt_SOURCE_DIR}/LICENSE DESTINATION licenses RENAME entt.txt)
 install(FILES ${tomlplusplus_SOURCE_DIR}/LICENSE DESTINATION licenses RENAME tomlplusplus.txt)
+
 if(MINGW)
     target_compile_definitions(bio_options INTERFACE __USE_MINGW_ANSI_STDIO=1)
 endif()
-option(BIO_STATIC_RUNTIME "Enlazar estáticas libstdc++, libgcc y libgomp (paquetes)" OFF)
+option(BIO_STATIC_RUNTIME "Enlazar estáticas libstdc++, libgcc y libgomp" OFF)
 if(BIO_STATIC_RUNTIME AND NOT WIN32 AND CMAKE_CXX_COMPILER_ID MATCHES "GNU")
     target_link_options(bio_options INTERFACE -static-libstdc++ -static-libgcc)
     execute_process(COMMAND ${CMAKE_CXX_COMPILER} -print-file-name=libgomp.a
@@ -398,9 +388,10 @@ endif()
 if(WIN32 AND CMAKE_CXX_COMPILER_ID MATCHES "GNU")
     target_link_options(bio_options INTERFACE -static -static-libgcc -static-libstdc++)
 endif()
+
 set(CPACK_PACKAGE_NAME "OpenMicrocosm")
 set(CPACK_PACKAGE_VENDOR "OpenMicrocosm")
-set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Laboratorio de vida microscópica: simulación y medición")
+set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Laboratorio de vida microscópica")
 set(CPACK_PACKAGE_VERSION ${PROJECT_VERSION})
 set(CPACK_PACKAGE_FILE_NAME "OpenMicrocosm-${PROJECT_VERSION}-${CMAKE_SYSTEM_NAME}")
 set(CPACK_INCLUDE_TOPLEVEL_DIRECTORY ON)
@@ -416,7 +407,23 @@ include(CPack)
 # ---------------------------------------------------------------------------
 if(BIO_BUILD_TESTS)
     enable_testing()
-    set(BIO_TEST_SOURCES tests/test_main.cpp tests/test_medium.cpp tests/test_cells.cpp tests/test_player.cpp tests/test_lifecycle.cpp tests/test_run.cpp tests/test_genome.cpp tests/test_ecosystem.cpp tests/test_interactions.cpp tests/test_biomes.cpp tests/test_dish.cpp tests/test_minerals.cpp tests/test_algae.cpp tests/test_inspect.cpp tests/test_nutrients.cpp tests/test_plasmodium.cpp tests/test_plate_spec.cpp tests/test_stain.cpp tests/test_measure.cpp tests/test_budget.cpp tests/test_render_lod.cpp tests/test_body_plan.cpp tests/test_parameters.cpp tests/test_scene.cpp tests/test_physiology.cpp tests/test_validation.cpp tests/test_content.cpp tests/test_animal_cells.cpp tests/test_preparations.cpp tests/test_cell_physiology.cpp tests/test_culture.cpp tests/test_program.cpp tests/test_culture_run.cpp tests/test_gause.cpp tests/test_experiment.cpp tests/test_chemostat.cpp tests/test_lessons.cpp tests/test_reagents.cpp tests/test_plate_program.cpp tests/test_timelapse.cpp tests/test_glossary.cpp tests/test_candidates.cpp tests/test_silhouette.cpp tests/test_mechanics.cpp tests/test_sperm.cpp)
+    set(BIO_TEST_SOURCES
+        tests/test_main.cpp tests/test_medium.cpp tests/test_cells.cpp
+        tests/test_player.cpp tests/test_lifecycle.cpp tests/test_run.cpp
+        tests/test_genome.cpp tests/test_ecosystem.cpp tests/test_interactions.cpp
+        tests/test_biomes.cpp tests/test_dish.cpp tests/test_minerals.cpp
+        tests/test_algae.cpp tests/test_inspect.cpp tests/test_nutrients.cpp
+        tests/test_plasmodium.cpp tests/test_plate_spec.cpp tests/test_stain.cpp
+        tests/test_measure.cpp tests/test_budget.cpp tests/test_render_lod.cpp
+        tests/test_body_plan.cpp tests/test_parameters.cpp tests/test_scene.cpp
+        tests/test_physiology.cpp tests/test_validation.cpp tests/test_content.cpp
+        tests/test_animal_cells.cpp tests/test_preparations.cpp
+        tests/test_cell_physiology.cpp tests/test_culture.cpp tests/test_program.cpp
+        tests/test_culture_run.cpp tests/test_gause.cpp tests/test_experiment.cpp
+        tests/test_chemostat.cpp tests/test_lessons.cpp tests/test_reagents.cpp
+        tests/test_plate_program.cpp tests/test_timelapse.cpp tests/test_glossary.cpp
+        tests/test_candidates.cpp tests/test_silhouette.cpp tests/test_mechanics.cpp
+        tests/test_sperm.cpp)
     add_executable(microcosm_tests ${BIO_TEST_SOURCES})
     target_link_libraries(microcosm_tests PRIVATE biosim doctest::doctest)
     add_test(NAME bio_tests_rapidos COMMAND microcosm_tests --test-suite-exclude=largos,validacion,paquetes)
@@ -439,7 +446,8 @@ if(BIO_BUILD_TESTS)
             else()
                 set(range --first=${k} --last=${k})
             endif()
-            add_test(NAME microcosm_${suite}_${k} COMMAND microcosm_tests --test-suite=${suite} --order-by=name ${range})
+            add_test(NAME microcosm_${suite}_${k}
+                     COMMAND microcosm_tests --test-suite=${suite} --order-by=name ${range})
             set_tests_properties(microcosm_${suite}_${k} PROPERTIES LABELS ${suite}
                                  ENVIRONMENT "OMP_NUM_THREADS=4;OMP_WAIT_POLICY=passive")
         endforeach()
