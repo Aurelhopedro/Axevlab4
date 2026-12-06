@@ -13,6 +13,12 @@ option(BIO_PROFILING "Habilitar el profiler Tracy" OFF)
 option(BIO_PROFILE_LITE "Tiempos por PROFILE_SCOPE sin Tracy (microcosm_bench los imprime)" OFF)
 option(BIO_STRICT_FP "IEEE estricto (sin -ffast-math ni FMA): checksums de microcosm_bench comparables" OFF)
 option(BIO_BUILD_TESTS "Compilar los tests (doctest)" ON)
+option(BIO_ANDROID "Compilar para Android (NDK)" OFF)
+
+# Detectar Android automáticamente quando o toolchain NDK está ativo
+if(CMAKE_SYSTEM_NAME STREQUAL "Android" OR ANDROID)
+    set(BIO_ANDROID ON)
+endif()
 
 # ---------------------------------------------------------------------------
 # Dependencias
@@ -24,8 +30,14 @@ set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
 
 # raylib: ventana, input, render 2D/3D batcheado, audio.
 set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
-# Fase 14: contexto OpenGL 4.3 para los compute shaders de XPBD (los shaders siguen en GLSL 330).
-set(OPENGL_VERSION "4.3" CACHE STRING "" FORCE)
+if(BIO_ANDROID)
+    # Android usa OpenGL ES 3.0
+    set(OPENGL_VERSION "3.0" CACHE STRING "" FORCE)
+    set(PLATFORM "Android" CACHE STRING "" FORCE)
+else()
+    # Fase 14: contexto OpenGL 4.3 para los compute shaders de XPBD (los shaders siguen en GLSL 330).
+    set(OPENGL_VERSION "4.3" CACHE STRING "" FORCE)
+endif()
 set(BUILD_GAMES    OFF CACHE BOOL "" FORCE)
 FetchContent_Declare(raylib
     URL https://github.com/raysan5/raylib/archive/refs/tags/5.5.tar.gz
@@ -71,18 +83,20 @@ if(BIO_PROFILING)
     FetchContent_MakeAvailable(tracy)
 endif()
 
-if(BIO_BUILD_TESTS)
+if(BIO_BUILD_TESTS AND NOT BIO_ANDROID)
     FetchContent_Declare(doctest
         URL https://github.com/doctest/doctest/archive/refs/tags/v2.4.11.tar.gz
         DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
     FetchContent_MakeAvailable(doctest)
 endif()
 
-find_package(OpenMP REQUIRED)
-if(MINGW)
-    # find_package elige libgomp.dll.a (la DLL); el paquete de Windows no debe depender de ella.
-    find_library(BIO_GOMP_STATIC NAMES libgomp.a REQUIRED)
-    set_property(TARGET OpenMP::OpenMP_CXX PROPERTY INTERFACE_LINK_LIBRARIES "${BIO_GOMP_STATIC};pthread")
+if(NOT BIO_ANDROID)
+    find_package(OpenMP REQUIRED)
+    if(MINGW)
+        # find_package elige libgomp.dll.a (la DLL); el paquete de Windows no debe depender de ella.
+        find_library(BIO_GOMP_STATIC NAMES libgomp.a REQUIRED)
+        set_property(TARGET OpenMP::OpenMP_CXX PROPERTY INTERFACE_LINK_LIBRARIES "${BIO_GOMP_STATIC};pthread")
+    endif()
 endif()
 
 # ---------------------------------------------------------------------------
@@ -91,22 +105,27 @@ endif()
 add_library(bio_options INTERFACE)
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(bio_options INTERFACE -Wall -Wextra -Wpedantic)
-    if(BIO_STRICT_FP)
+    if(BIO_ANDROID)
+        # Android NDK: sem -march=native, sem -ffast-math para compatibilidade
+        target_compile_options(bio_options INTERFACE $<$<CONFIG:Release,RelWithDebInfo>:-O2>)
+    elseif(BIO_STRICT_FP)
         target_compile_options(bio_options INTERFACE $<$<CONFIG:Release,RelWithDebInfo>:-O3 -ffp-contract=off>)
     else()
         target_compile_options(bio_options INTERFACE $<$<CONFIG:Release,RelWithDebInfo>:-O3 -ffast-math>)
     endif()
-    if(BIO_NATIVE)
+    if(BIO_NATIVE AND NOT BIO_ANDROID)
         target_compile_options(bio_options INTERFACE -march=native)
-    elseif(BIO_ARCH)
+    elseif(BIO_ARCH AND NOT BIO_ANDROID)
         target_compile_options(bio_options INTERFACE -march=${BIO_ARCH})
     endif()
 elseif(MSVC)
     target_compile_options(bio_options INTERFACE /W4 $<$<CONFIG:Release,RelWithDebInfo>:/O2 /fp:fast>)
 endif()
 
-include(CheckIPOSupported)
-check_ipo_supported(RESULT ipo_ok OUTPUT ipo_msg)
+if(NOT BIO_ANDROID)
+    include(CheckIPOSupported)
+    check_ipo_supported(RESULT ipo_ok OUTPUT ipo_msg)
+endif()
 
 # ---------------------------------------------------------------------------
 # biosim: simulación sin dependencias de render (la usan el juego y los tests)
@@ -200,9 +219,15 @@ target_include_directories(biosim PUBLIC src ${CMAKE_BINARY_DIR}/generated)
 # Assets del árbol de fuentes: respaldo para desarrollo (instalado, se usan los de junto al ejecutable).
 target_compile_definitions(biosim PRIVATE BIO_ASSET_DIR="${CMAKE_SOURCE_DIR}/assets")
 
+if(BIO_ANDROID)
+    target_compile_definitions(biosim PUBLIC BIO_ANDROID)
+endif()
+
 # Procedencia de cada corrida (versión, commit, flags): la exportación la registra.
 set(bio_flags "${CMAKE_BUILD_TYPE}")
-if(BIO_NATIVE)
+if(BIO_ANDROID)
+    string(APPEND bio_flags " android-arm64")
+elseif(BIO_NATIVE)
     string(APPEND bio_flags " native")
 elseif(BIO_ARCH)
     string(APPEND bio_flags " ${BIO_ARCH}")
@@ -219,7 +244,12 @@ add_custom_target(bio_build_info
     BYPRODUCTS ${CMAKE_BINARY_DIR}/generated/build_info.hpp
     COMMENT "Procedencia de la build")
 add_dependencies(biosim bio_build_info)
-target_link_libraries(biosim PUBLIC OpenMP::OpenMP_CXX EnTT::EnTT bio_options PRIVATE tomlplusplus::tomlplusplus)
+
+if(BIO_ANDROID)
+    target_link_libraries(biosim PUBLIC EnTT::EnTT bio_options PRIVATE tomlplusplus::tomlplusplus)
+else()
+    target_link_libraries(biosim PUBLIC OpenMP::OpenMP_CXX EnTT::EnTT bio_options PRIVATE tomlplusplus::tomlplusplus)
+endif()
 
 if(BIO_PROFILING)
     target_link_libraries(biosim PUBLIC Tracy::TracyClient)
@@ -228,9 +258,42 @@ elseif(BIO_PROFILE_LITE)
     target_compile_definitions(biosim PUBLIC BIO_PROFILE_LITE)
 endif()
 
+# ---------------------------------------------------------------------------
+# Android: biblioteca nativa partilhada (microcosm_android.so)
+# ---------------------------------------------------------------------------
+if(BIO_ANDROID)
+    add_library(imgui_lib STATIC
+        ${imgui_SOURCE_DIR}/imgui.cpp
+        ${imgui_SOURCE_DIR}/imgui_draw.cpp
+        ${imgui_SOURCE_DIR}/imgui_tables.cpp
+        ${imgui_SOURCE_DIR}/imgui_widgets.cpp
+        ${implot_SOURCE_DIR}/implot.cpp
+        ${implot_SOURCE_DIR}/implot_items.cpp)
+    target_include_directories(imgui_lib SYSTEM PUBLIC ${imgui_SOURCE_DIR} ${implot_SOURCE_DIR})
+
+    add_library(microcosm_android SHARED
+        android/app/src/main/cpp/android_main.cpp)
+
+    find_library(log-lib log)
+    find_library(android-lib android)
+    find_library(EGL-lib EGL)
+    find_library(GLESv3-lib GLESv3)
+
+    target_link_libraries(microcosm_android
+        biosim
+        raylib
+        imgui_lib
+        ${log-lib}
+        ${android-lib}
+        ${EGL-lib}
+        ${GLESv3-lib})
+
+    target_include_directories(microcosm_android PRIVATE src)
+    return()
+endif()
 
 # ---------------------------------------------------------------------------
-# Ejecutable
+# Ejecutable (desktop)
 # ---------------------------------------------------------------------------
 add_executable(microcosm
     src/main.cpp
