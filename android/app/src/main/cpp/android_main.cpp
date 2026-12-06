@@ -3,12 +3,10 @@
 // Ponto de entrada nativo para raylib PLATFORM_ANDROID.
 // O raylib (PLATFORM_ANDROID) redefine main() como android_main e gere
 // a NativeActivity + surface internamente via android_native_app_glue.
-// NAO usar GetAndroidApp() — nao existe no raylib 5.5.
-// O dataDir e obtido via getFilesDir() passado como variavel de ambiente
-// pela MicrocosmActivity antes de lancar a NativeRaylibActivity.
 
 #include <raylib.h>
 #include <android/log.h>
+#include <jni.h>
 
 #include "core/paths.hpp"
 
@@ -20,10 +18,24 @@
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO,  "OpenMicrocosm", __VA_ARGS__)
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, "OpenMicrocosm", __VA_ARGS__)
 
+// ── JNI: setEnv chamado pela NativeRaylibActivity antes do main() ─────────────
+extern "C" {
+JNIEXPORT void JNICALL
+Java_com_axevdigital_openmicrocosm_NativeRaylibActivity_setEnv(
+    JNIEnv* env, jclass /*cls*/, jstring name, jstring value)
+{
+    const char* n = env->GetStringUTFChars(name,  nullptr);
+    const char* v = env->GetStringUTFChars(value, nullptr);
+    if (n && v) setenv(n, v, 1);
+    if (n) env->ReleaseStringUTFChars(name,  n);
+    if (v) env->ReleaseStringUTFChars(value, v);
+}
+} // extern "C"
+
+// ── main: chamado pelo raylib/android_native_app_glue numa thread nativa ──────
 int main(int /*argc*/, char** /*argv*/)
 {
-    // O dataDir e passado pela MicrocosmActivity via variavel de ambiente
-    // antes de iniciar a NativeRaylibActivity.
+    // dataDir definido pela NativeRaylibActivity.setEnv() antes deste main()
     const char* env_dir = std::getenv("MICROCOSM_DATA_DIR");
     std::string data_dir = env_dir ? env_dir
                                    : "/data/data/com.axevdigital.openmicrocosm/files";
