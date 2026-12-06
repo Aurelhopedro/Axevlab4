@@ -12,10 +12,16 @@ on:
         required: true
         default: 'v0.1.0'
 
+permissions:
+  contents: write
+
 jobs:
   package-content:
     name: Empacotar assets/content e fazer release
     runs-on: ubuntu-22.04
+
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout
@@ -32,6 +38,21 @@ jobs:
             echo "TAG=${GITHUB_REF_NAME}" >> $GITHUB_OUTPUT
           fi
 
+      # ── Criar tag se nao existir (necessario para workflow_dispatch) ──────
+      - name: Criar tag se nao existir
+        run: |
+          TAG=${{ steps.tag.outputs.TAG }}
+          if ! git ls-remote --tags origin "$TAG" | grep -q "$TAG"; then
+            git config user.email "actions@github.com"
+            git config user.name "GitHub Actions"
+            git tag "$TAG"
+            git push origin "$TAG"
+          else
+            echo "Tag $TAG ja existe."
+          fi
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       # ── Empacotar content/base ────────────────────────────────────────────
       - name: Criar content-base.zip
         run: |
@@ -41,7 +62,7 @@ jobs:
           echo "Tamanho do pack:"
           du -sh content-base.zip
 
-      # ── Empacotar shaders + fonts + lang (incluídos no APK mas úteis separados) ──
+      # ── Empacotar shaders + fonts + lang ─────────────────────────────────
       - name: Criar shaders-fonts-lang.zip
         run: |
           cd assets
@@ -80,6 +101,9 @@ jobs:
     name: Build APK e attach ao release
     needs: package-content
     runs-on: ubuntu-22.04
+
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout
