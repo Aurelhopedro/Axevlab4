@@ -15,6 +15,7 @@
 #include <cstdlib>
 #include <fstream>
 #include <algorithm>
+#include <exception>
 
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO,  "OpenMicrocosm", __VA_ARGS__)
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, "OpenMicrocosm", __VA_ARGS__)
@@ -27,14 +28,19 @@ __attribute__((used))
 static void (*const kKeepNativeActivityOnCreate)(ANativeActivity*, void*, size_t) =
     &ANativeActivity_onCreate;
 
-// Ler dataDir do ficheiro de config escrito pela MicrocosmActivity.
-// O raylib expoe GetAndroidApp() mas so apos InitWindow — usamos o ficheiro.
-// O internalDataPath e /data/data/<package>/files, identico ao getFilesDir() Java.
-static std::string resolveDataDir() {
-    // Caminho canonico do package (sem depender do android_app no arranque)
-    const std::string base = "/data/data/com.axevdigital.openmicrocosm/files";
+static const char* kBase = "/data/data/com.axevdigital.openmicrocosm/files";
 
-    // Tentar ler ficheiro de config escrito pela MicrocosmActivity
+// Breadcrumb lido pela MicrocosmActivity na proxima abertura (diagnostico de crash).
+static void stage(const char* s) {
+    std::ofstream f(std::string(kBase) + "/stage.txt", std::ios::trunc);
+    if (f.is_open()) f << s;
+    LOGI("stage: %s", s);
+}
+
+// Ler dataDir do ficheiro de config escrito pela MicrocosmActivity.
+static std::string resolveDataDir() {
+    const std::string base = kBase;
+
     std::ifstream f(base + "/microcosm_data_dir.txt");
     if (f.is_open()) {
         std::string dir;
@@ -52,20 +58,30 @@ static std::string resolveDataDir() {
 // ── main: chamado pelo raylib/android_native_app_glue numa thread nativa ──────
 int main(int /*argc*/, char** /*argv*/)
 {
+    stage("native:main");
     LOGI("main() iniciado");
 
     std::string data_dir = resolveDataDir();
     LOGI("dataDir = %s", data_dir.c_str());
 
 #if defined(BIO_ANDROID)
-    bio::paths::set_data_root(data_dir + "/assets");
-    LOGI("asset root = %s/assets", data_dir.c_str());
+    try {
+        bio::paths::set_data_root(data_dir + "/assets");
+        LOGI("asset root = %s/assets", data_dir.c_str());
+    } catch (const std::exception& e) {
+        LOGE("set_data_root excepcao: %s", e.what());
+        stage("native:set_data_root_EXCEPTION");
+        return 1;
+    }
 #endif
+    stage("native:paths_ok");
 
     InitWindow(0, 0, "Open Microcosm");
-    LOGI("InitWindow concluido");
+    LOGI("InitWindow concluido (%d x %d)", GetScreenWidth(), GetScreenHeight());
+    stage("native:initwindow_ok");
     SetTargetFPS(60);
 
+    bool first_frame = true;
     while (!WindowShouldClose()) {
         const int w    = GetScreenWidth();
         const int h    = GetScreenHeight();
@@ -83,8 +99,14 @@ int main(int /*argc*/, char** /*argv*/)
         DrawText(line, unit, unit * 6, unit, {150, 160, 170, 255});
 
         EndDrawing();
+
+        if (first_frame) {
+            first_frame = false;
+            stage("native:running");
+        }
     }
 
     CloseWindow();
+    stage("native:exit_ok");
     return 0;
 }
