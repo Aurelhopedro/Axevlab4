@@ -6,7 +6,6 @@
 
 #include <raylib.h>
 #include <android/log.h>
-#include <android_native_app_glue.h>
 
 #include "core/paths.hpp"
 
@@ -19,36 +18,26 @@
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO,  "OpenMicrocosm", __VA_ARGS__)
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, "OpenMicrocosm", __VA_ARGS__)
 
-// Ler dataDir do ficheiro de config escrito pela MicrocosmActivity
-static std::string readDataDir(struct android_app* app) {
-    // Tentar via internal storage do processo (mesmo package)
-    // O caminho padrao e /data/data/<package>/files
-    const char* internal = nullptr;
-    if (app && app->activity && app->activity->internalDataPath) {
-        internal = app->activity->internalDataPath;
-    }
+// Ler dataDir do ficheiro de config escrito pela MicrocosmActivity.
+// O raylib expoe GetAndroidApp() mas so apos InitWindow — usamos o ficheiro.
+// O internalDataPath e /data/data/<package>/files, identico ao getFilesDir() Java.
+static std::string resolveDataDir() {
+    // Caminho canonico do package (sem depender do android_app no arranque)
+    const std::string base = "/data/data/com.axevdigital.openmicrocosm/files";
 
-    if (internal) {
-        // Tentar ler o ficheiro de config
-        std::string configPath = std::string(internal) + "/microcosm_data_dir.txt";
-        std::ifstream f(configPath);
-        if (f.is_open()) {
-            std::string dir;
-            std::getline(f, dir);
-            if (!dir.empty()) {
-                LOGI("dataDir lido do ficheiro de config: %s", dir.c_str());
-                return dir;
-            }
+    // Tentar ler ficheiro de config escrito pela MicrocosmActivity
+    std::ifstream f(base + "/microcosm_data_dir.txt");
+    if (f.is_open()) {
+        std::string dir;
+        std::getline(f, dir);
+        if (!dir.empty()) {
+            LOGI("dataDir lido do config: %s", dir.c_str());
+            return dir;
         }
-        // Se nao existe ficheiro, usar o internalDataPath directamente
-        LOGI("Ficheiro de config nao encontrado, usando internalDataPath: %s", internal);
-        return std::string(internal);
     }
 
-    // Fallback
-    const std::string fallback = "/data/data/com.axevdigital.openmicrocosm/files";
-    LOGI("internalDataPath nulo, usando fallback: %s", fallback.c_str());
-    return fallback;
+    LOGI("config nao encontrado, usando base: %s", base.c_str());
+    return base;
 }
 
 // ── main: chamado pelo raylib/android_native_app_glue numa thread nativa ──────
@@ -56,12 +45,8 @@ int main(int /*argc*/, char** /*argv*/)
 {
     LOGI("main() iniciado");
 
-    // Obter o android_app do raylib (definido internamente pelo raylib para Android)
-    // O raylib expoe o ponteiro via GetAndroidApp()
-    struct android_app* app = GetAndroidApp();
-
-    std::string data_dir = readDataDir(app);
-    LOGI("main(): dataDir = %s", data_dir.c_str());
+    std::string data_dir = resolveDataDir();
+    LOGI("dataDir = %s", data_dir.c_str());
 
 #if defined(BIO_ANDROID)
     bio::paths::set_data_root(data_dir + "/assets");
