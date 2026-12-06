@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <charconv>
 #include <cmath>
+#include <cstdlib>
 #include <sstream>
 
 namespace {
@@ -25,7 +26,15 @@ bool readNumber(const std::string& s, double& v) {
         v = kProgramForever;
         return true;
     }
-    return std::from_chars(s.data(), s.data() + s.size(), v).ec == std::errc{};
+    // std::from_chars para double no existe en el libc++ del NDK 26: se usa strtod.
+    if (s.empty())
+        return false;
+    char* end = nullptr;
+    const double parsed = std::strtod(s.c_str(), &end);
+    if (end != s.c_str() + s.size())
+        return false;
+    v = parsed;
+    return true;
 }
 
 } // namespace
