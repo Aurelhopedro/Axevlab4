@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <uses-feature android:glEsVersion="0x00030000" android:required="true"/>
+    <!-- ES 2.0 — alinhado com OPENGL_VERSION="ES 2.0" no CMakeLists.txt -->
+    <uses-feature android:glEsVersion="0x00020000" android:required="true"/>
     <uses-permission android:name="android.permission.VIBRATE"/>
-    <!-- Necessário para descarregar o content pack na primeira abertura -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
 
@@ -15,6 +15,14 @@
         android:icon="@mipmap/ic_launcher"
         android:usesCleartextTraffic="false">
 
+        <!--
+            NativeActivity e necessaria para o raylib PLATFORM_ANDROID.
+            O raylib usa android_native_app_glue que depende de ANativeActivity.
+            O android_main.cpp/main() e chamado directamente pelo raylib,
+            sem necessidade de GLSurfaceView nem de Activity Java customizada.
+            O download do content pack e feito em Java por MicrocosmActivity
+            antes de iniciar a NativeActivity.
+        -->
         <activity
             android:name=".MicrocosmActivity"
             android:configChanges="orientation|screenSize|keyboardHidden|keyboard|navigation|screenLayout|uiMode"
@@ -25,6 +33,16 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+        </activity>
+
+        <activity
+            android:name="com.axevdigital.openmicrocosm.NativeRaylibActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden|keyboard|navigation|screenLayout|uiMode"
+            android:exported="false"
+            android:screenOrientation="landscape">
+            <meta-data
+                android:name="android.app.lib_name"
+                android:value="microcosm_android"/>
         </activity>
 
     </application>
