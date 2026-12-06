@@ -80,7 +80,7 @@ public class MicrocosmActivity extends Activity {
         loadingLayout.setGravity(android.view.Gravity.CENTER);
 
         loadingText = new TextView(this);
-        loadingText.setText("A iniciar Open Microcosm…");
+        loadingText.setText("A iniciar Open Microcosm\u2026");
         loadingText.setTextColor(0xFFEBF5F8);
         loadingText.setTextSize(18);
         loadingText.setPadding(40, 0, 40, 24);
@@ -124,12 +124,12 @@ public class MicrocosmActivity extends Activity {
             return;
         }
 
-        setLoadingMessage("A descarregar conteudo… (primeira vez, ~5 MB)");
+        setLoadingMessage("A descarregar conteudo\u2026 (primeira vez, ~5 MB)");
         try {
             File zipFile = new File(getCacheDir(), "content-base.zip");
             downloadFile(CONTENT_PACK_URL, zipFile);
 
-            setLoadingMessage("A extrair ficheiros…");
+            setLoadingMessage("A extrair ficheiros\u2026");
             extractZip(zipFile, new File(dataDir, "assets"));
             //noinspection ResultOfMethodCallIgnored
             zipFile.delete();
@@ -204,15 +204,17 @@ public class MicrocosmActivity extends Activity {
             .show();
     }
 
-    // ── Lancar motor nativo (NativeActivity + raylib) ─────────────────────────
+    // ── Lancar motor nativo (NativeRaylibActivity + raylib) ───────────────────
     private void launchEngine(String dataDir) {
         mainHandler.post(() -> {
-            setLoadingMessage("A carregar motor…");
-            // Passa o dataDir como extra para a NativeActivity ler antes do main()
+            setLoadingMessage("A carregar motor\u2026");
+
+            // Passa o dataDir via Intent extra — lido pela NativeRaylibActivity
+            // que o define como variavel de ambiente antes do main() correr.
             Intent intent = new Intent(this, NativeRaylibActivity.class);
-            intent.putExtra("data_dir", dataDir);
+            intent.putExtra("MICROCOSM_DATA_DIR", dataDir);
             startActivity(intent);
-            finish(); // fecha esta Activity — a NativeActivity toma conta do ecra
+            finish();
         });
     }
 }
