@@ -1,6 +1,7 @@
 #include "game/intervention.hpp"
 
 
+#include "core/num_parse.hpp"
 #include "core/profiling.hpp"
 #include "game/legacy_names.hpp"
 #include "game/parameters.hpp"
@@ -310,13 +311,13 @@ std::vector<Intervention> parseInterventions(const std::string& text, std::vecto
             continue;
         Intervention iv;
         int kind = 0, active = 0;
-        bool ok = std::from_chars(tok[0].data(), tok[0].data() + tok[0].size(), iv.step).ec == std::errc{} &&
-                  std::from_chars(tok[1].data(), tok[1].data() + tok[1].size(), kind).ec == std::errc{} &&
-                  std::from_chars(tok[2].data(), tok[2].data() + tok[2].size(), active).ec == std::errc{} &&
-                  std::from_chars(tok[3].data(), tok[3].data() + tok[3].size(), iv.index).ec == std::errc{};
+        bool ok = parseNum(tok[0].data(), tok[0].data() + tok[0].size(), iv.step) &&
+                  parseNum(tok[1].data(), tok[1].data() + tok[1].size(), kind) &&
+                  parseNum(tok[2].data(), tok[2].data() + tok[2].size(), active) &&
+                  parseNum(tok[3].data(), tok[3].data() + tok[3].size(), iv.index);
         float f[8] = {};
         for (int k = 0; k < 8 && ok; ++k)
-            ok = std::from_chars(tok[4 + k].data(), tok[4 + k].data() + tok[4 + k].size(), f[k]).ec == std::errc{};
+            ok = parseNum(tok[4 + k].data(), tok[4 + k].data() + tok[4 + k].size(), f[k]);
         if (!ok || kind < 0 || kind >= static_cast<int>(InterventionKind::Count))
             continue;
         iv.kind = static_cast<InterventionKind>(kind);
@@ -332,8 +333,8 @@ std::vector<Intervention> parseInterventions(const std::string& text, std::vecto
                     const std::size_t comma = a.find(',', p);
                     Vec2 q;
                     if (comma < end &&
-                        std::from_chars(a.data() + p, a.data() + comma, q.x).ec == std::errc{} &&
-                        std::from_chars(a.data() + comma + 1, a.data() + end, q.y).ec == std::errc{})
+                        parseNum(a.data() + p, a.data() + comma, q.x) &&
+                        parseNum(a.data() + comma + 1, a.data() + end, q.y))
                         iv.area.push_back(q);
                     p = end + 1;
                 }
