@@ -31,8 +31,9 @@ set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 set(BUILD_GAMES    OFF CACHE BOOL "" FORCE)
 
 if(BIO_ANDROID)
-    # raylib 5.5 so aceita: OFF;4.3;3.3;2.1;1.1;ES 2.0;ES 3.0
-    set(OPENGL_VERSION "ES 3.0" CACHE STRING "" FORCE)
+    # ES 2.0: unico modo compativel com NDK 26 sem simbolos EXT em falta (ex: glDrawBuffersEXT)
+    # ES 3.0 usa rlActiveDrawBuffers -> glDrawBuffersEXT que nao esta disponivel no GLESv3 do NDK 26
+    set(OPENGL_VERSION "ES 2.0" CACHE STRING "" FORCE)
     set(PLATFORM "Android" CACHE STRING "" FORCE)
 else()
     set(OPENGL_VERSION "4.3" CACHE STRING "" FORCE)
@@ -258,11 +259,11 @@ if(BIO_ANDROID)
     find_library(log-lib log)
     find_library(android-lib android)
     find_library(EGL-lib EGL)
-    find_library(GLESv3-lib GLESv3)
+    find_library(GLESv2-lib GLESv2)
 
     target_link_libraries(microcosm_android
         biosim raylib imgui_lib
-        ${log-lib} ${android-lib} ${EGL-lib} ${GLESv3-lib})
+        ${log-lib} ${android-lib} ${EGL-lib} ${GLESv2-lib})
 
     target_include_directories(microcosm_android PRIVATE src)
     return()
