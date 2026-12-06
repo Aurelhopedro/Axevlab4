@@ -32,6 +32,14 @@
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO,  "OpenMicrocosm", __VA_ARGS__)
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, "OpenMicrocosm", __VA_ARGS__)
 
+// O biosim chama omp_get_max_threads / omp_get_thread_num (fft.cpp, world.cpp), mas no Android
+// compilamos sem OpenMP (os #pragma omp sao ignorados): execucao num so fio. Estes stubs
+// resolvem os simbolos em falta no link da .so.
+extern "C" {
+int omp_get_max_threads(void) { return 1; }
+int omp_get_thread_num(void) { return 0; }
+}
+
 // A NativeActivity procura ANativeActivity_onCreate na .so via dlsym.
 // Como o raylib/native_app_glue vem de uma biblioteca ESTATICA, o linker
 // descarta esse simbolo se ninguem o referenciar (a flag -u do CMake do raylib
