@@ -6,46 +6,70 @@
 
 #include <raylib.h>
 #include <android/log.h>
-#include <jni.h>
+#include <android_native_app_glue.h>
 
 #include "core/paths.hpp"
 
 #include <string>
 #include <cstdio>
 #include <cstdlib>
+#include <fstream>
 #include <algorithm>
 
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO,  "OpenMicrocosm", __VA_ARGS__)
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, "OpenMicrocosm", __VA_ARGS__)
 
-// ── JNI: setEnv chamado pela NativeRaylibActivity antes do main() ─────────────
-extern "C" {
-JNIEXPORT void JNICALL
-Java_com_axevdigital_openmicrocosm_NativeRaylibActivity_setEnv(
-    JNIEnv* env, jclass /*cls*/, jstring name, jstring value)
-{
-    const char* n = env->GetStringUTFChars(name,  nullptr);
-    const char* v = env->GetStringUTFChars(value, nullptr);
-    if (n && v) setenv(n, v, 1);
-    if (n) env->ReleaseStringUTFChars(name,  n);
-    if (v) env->ReleaseStringUTFChars(value, v);
+// Ler dataDir do ficheiro de config escrito pela MicrocosmActivity
+static std::string readDataDir(struct android_app* app) {
+    // Tentar via internal storage do processo (mesmo package)
+    // O caminho padrao e /data/data/<package>/files
+    const char* internal = nullptr;
+    if (app && app->activity && app->activity->internalDataPath) {
+        internal = app->activity->internalDataPath;
+    }
+
+    if (internal) {
+        // Tentar ler o ficheiro de config
+        std::string configPath = std::string(internal) + "/microcosm_data_dir.txt";
+        std::ifstream f(configPath);
+        if (f.is_open()) {
+            std::string dir;
+            std::getline(f, dir);
+            if (!dir.empty()) {
+                LOGI("dataDir lido do ficheiro de config: %s", dir.c_str());
+                return dir;
+            }
+        }
+        // Se nao existe ficheiro, usar o internalDataPath directamente
+        LOGI("Ficheiro de config nao encontrado, usando internalDataPath: %s", internal);
+        return std::string(internal);
+    }
+
+    // Fallback
+    const std::string fallback = "/data/data/com.axevdigital.openmicrocosm/files";
+    LOGI("internalDataPath nulo, usando fallback: %s", fallback.c_str());
+    return fallback;
 }
-} // extern "C"
 
 // ── main: chamado pelo raylib/android_native_app_glue numa thread nativa ──────
 int main(int /*argc*/, char** /*argv*/)
 {
-    // dataDir definido pela NativeRaylibActivity.setEnv() antes deste main()
-    const char* env_dir = std::getenv("MICROCOSM_DATA_DIR");
-    std::string data_dir = env_dir ? env_dir
-                                   : "/data/data/com.axevdigital.openmicrocosm/files";
+    LOGI("main() iniciado");
+
+    // Obter o android_app do raylib (definido internamente pelo raylib para Android)
+    // O raylib expoe o ponteiro via GetAndroidApp()
+    struct android_app* app = GetAndroidApp();
+
+    std::string data_dir = readDataDir(app);
     LOGI("main(): dataDir = %s", data_dir.c_str());
 
 #if defined(BIO_ANDROID)
     bio::paths::set_data_root(data_dir + "/assets");
+    LOGI("asset root = %s/assets", data_dir.c_str());
 #endif
 
     InitWindow(0, 0, "Open Microcosm");
+    LOGI("InitWindow concluido");
     SetTargetFPS(60);
 
     while (!WindowShouldClose()) {
