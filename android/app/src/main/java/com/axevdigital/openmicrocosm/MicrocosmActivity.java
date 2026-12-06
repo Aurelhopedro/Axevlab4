@@ -15,7 +15,8 @@ public class MicrocosmActivity extends Activity {
 
     private static AssetManager assetManager;
 
-    public static AssetManager getAssets() {
+    // Renomeado de getAssets() para evitar conflito com Activity.getAssets()
+    public static AssetManager getAssetManager() {
         return assetManager;
     }
 
