@@ -1,27 +1,35 @@
 package com.axevdigital.openmicrocosm;
 
 import android.app.NativeActivity;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
 
 /**
- * NativeActivity que o raylib PLATFORM_ANDROID requer.
- * O raylib usa android_native_app_glue que cria uma thread nativa
- * e chama main() (android_main.cpp) directamente.
- * Nao precisamos de GLSurfaceView — o raylib gere a surface internamente.
+ * NativeActivity requerida pelo raylib PLATFORM_ANDROID.
+ * O raylib usa android_native_app_glue e chama main() numa thread nativa.
+ * Le o dataDir do Intent e define-o como variavel de ambiente
+ * para que o main() nativo o possa ler via getenv("MICROCOSM_DATA_DIR").
  */
 public class NativeRaylibActivity extends NativeActivity {
 
     static {
-        // Carrega a biblioteca nativa antes de NativeActivity.onCreate()
         System.loadLibrary("microcosm_android");
     }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        // Ecra inteiro sem barra de titulo
+        // Ler dataDir do Intent antes de super.onCreate() iniciar o main() nativo
+        Intent intent = getIntent();
+        if (intent != null && intent.hasExtra("MICROCOSM_DATA_DIR")) {
+            String dataDir = intent.getStringExtra("MICROCOSM_DATA_DIR");
+            if (dataDir != null) {
+                setEnv("MICROCOSM_DATA_DIR", dataDir);
+            }
+        }
+
         requestWindowFeature(Window.FEATURE_NO_TITLE);
         getWindow().addFlags(
             WindowManager.LayoutParams.FLAG_FULLSCREEN |
@@ -29,7 +37,6 @@ public class NativeRaylibActivity extends NativeActivity {
 
         super.onCreate(savedInstanceState);
 
-        // Modo imersivo
         getWindow().getDecorView().setSystemUiVisibility(
             View.SYSTEM_UI_FLAG_FULLSCREEN |
             View.SYSTEM_UI_FLAG_HIDE_NAVIGATION |
@@ -46,4 +53,7 @@ public class NativeRaylibActivity extends NativeActivity {
                 View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
         }
     }
+
+    // Define variavel de ambiente no processo via JNI nativa
+    private static native void setEnv(String name, String value);
 }
