@@ -13,6 +13,7 @@
 #include <algorithm>
 #include <charconv>
 #include <cmath>
+#include <cstdlib>
 #include <filesystem>
 #include <limits>
 #include <optional>
@@ -239,7 +240,13 @@ bool CultureRun::apply(CultureEvent ev) {
         std::vector<CultureCell> cells;
         std::uint64_t bacteria = 0;
         double concentrate = 1.0;
-        std::from_chars(ev.key.data(), ev.key.data() + ev.key.size(), concentrate);
+        // std::from_chars para double no existe en el libc++ del NDK 26: se usa strtod.
+        {
+            char* end = nullptr;
+            const double parsed = std::strtod(ev.key.c_str(), &end);
+            if (end != ev.key.c_str())
+                concentrate = parsed;
+        }
         c.withdraw(ev.value * 1e-3 / c.volumeMl(), concentrate, cells, bacteria);
         break;
     }
