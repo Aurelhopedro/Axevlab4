@@ -17,9 +17,9 @@ std::string userDataDir();
 std::string userDataSubdir(const char* name, const char* legacyName = nullptr);
 
 #if defined(BIO_ANDROID)
-// Android: chamado pela MicrocosmActivity antes de InitWindow para definir
-// o diretório raiz dos assets descarregados (getFilesDir()/assets).
-namespace bio::paths {
-void set_data_root(const std::string& path);
-}
+// Android: definir a raiz dos assets em runtime (getFilesDir()/assets).
+// Chamado em android_main.cpp antes de InitWindow.
+namespace bio { namespace paths {
+    void set_data_root(const std::string& path);
+} }
 #endif
