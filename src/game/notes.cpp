@@ -5,7 +5,9 @@
 
 #include <charconv>
 #include <cstdio>
+#include <cstdlib>
 #include <sstream>
+#include <type_traits>
 
 namespace {
 
@@ -42,7 +44,19 @@ template <class T> std::string num(T v) {
 }
 
 template <class T> bool read(const std::string& s, T& v) {
-    return std::from_chars(s.data(), s.data() + s.size(), v).ec == std::errc{};
+    if constexpr (std::is_floating_point_v<T>) {
+        // std::from_chars para float/double no existe en el libc++ del NDK 26: se usa strtod.
+        if (s.empty())
+            return false;
+        char* end = nullptr;
+        const double parsed = std::strtod(s.c_str(), &end);
+        if (end != s.c_str() + s.size())
+            return false;
+        v = static_cast<T>(parsed);
+        return true;
+    } else {
+        return std::from_chars(s.data(), s.data() + s.size(), v).ec == std::errc{};
+    }
 }
 
 // El nombre del ser va como una palabra: los espacios, con "_".
