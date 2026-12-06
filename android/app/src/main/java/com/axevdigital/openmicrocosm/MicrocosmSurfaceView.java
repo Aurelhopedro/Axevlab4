@@ -4,14 +4,13 @@ import android.content.Context;
 import android.opengl.GLSurfaceView;
 
 // SurfaceView usada pelo raylib PLATFORM_ANDROID.
-// O raylib gere o loop de render internamente via android_main/native_app_glue —
-// não usamos callbacks GL separados nem nativos de toque aqui.
-// O toque é tratado pelo raylib directamente via ANativeActivity.
+// O raylib gere o loop de render internamente via android_main/native_app_glue.
+// Usamos ES 2.0 para corresponder ao OPENGL_VERSION="ES 2.0" do CMakeLists.txt.
 public class MicrocosmSurfaceView extends GLSurfaceView {
 
     public MicrocosmSurfaceView(Context context) {
         super(context);
-        setEGLContextClientVersion(3);          // OpenGL ES 3.0
-        setPreserveEGLContextOnPause(true);     // não perder contexto ao pausar
+        setEGLContextClientVersion(2);          // OpenGL ES 2.0 — alinhado com CMakeLists.txt
+        setPreserveEGLContextOnPause(true);
     }
 }
