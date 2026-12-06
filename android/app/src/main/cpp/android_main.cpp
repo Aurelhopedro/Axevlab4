@@ -4,9 +4,11 @@
 // O raylib (PLATFORM_ANDROID) redefine main() como android_main e gere
 // a NativeActivity + surface internamente via android_native_app_glue.
 //
-// Fase actual: liga o motor biosim (World + Run) a um loop raylib simples.
-// Desenha a placa de Petri e os contornos das celulas com primitivas raylib (ES 2.0),
-// sem ImGui nem o Renderer do desktop (que usam GL 3.3+/4.3).
+// Arquitectura:
+//  - Thread de simulacao: cria o World, corre os passos e publica um "snapshot" (poligonos das
+//    celulas) apos cada passo.
+//  - Thread principal (raylib): so desenha o ultimo snapshot e trata o toque, por isso o ecra
+//    responde mesmo que a simulacao seja lenta (evita o ANR do Android).
 // Toque: 1 dedo arrasta a vista, 2 dedos fazem zoom (pinch).
 
 // NOTA: os headers do biosim vao ANTES do raylib (o raylib define macros como RED/GREEN/PI).
@@ -15,13 +17,17 @@
 #include "game/world.hpp"
 
 #include <algorithm>
+#include <atomic>
+#include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <exception>
 #include <fstream>
 #include <memory>
+#include <mutex>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include <android/log.h>
@@ -80,35 +86,134 @@ static WorldConfig mobileConfig() {
     WorldConfig c;
     c.gridX = 128;
     c.gridY = 128;
-    c.bacteria = 4000;
+    c.bacteria = 2000;
     c.detritus = 40;
     c.seed = 1;
     return c;
 }
 
-// Contorno + relleno de una celula (la membrana es el poligono `poly`).
-// El relleno se dibuja con los dos sentidos de giro: raylib descarta triangulos con el
-// sentido contrario (backface culling) y no sabemos el de cada anillo.
-static void drawBody(const RingBody& b, Color fill, Color line, float thick) {
-    const std::size_t n = b.poly.size();
-    if (n < 3) return;
+// ── Snapshot: o que a thread de desenho precisa (sem tocar no World) ──────────
+struct BodySnap {
+    std::vector<Vector2> pts; // poligono da membrana
+    Vector2 c{};              // centroide
+    Color col{180, 185, 160, 255};
+};
+
+struct Snapshot {
+    std::vector<BodySnap> bodies;
+    std::size_t cells = 0;
+    float simTime = 0.0f;
+    float stepMs = 0.0f;
+    float width = 0.0f, height = 0.0f, dishRadius = 0.0f;
+};
+
+struct Shared {
+    std::mutex m;
+    std::shared_ptr<const Snapshot> snap;
+    std::string error;
+    std::atomic<bool> stop{false};
+};
+
+static void publish(Shared& sh, std::shared_ptr<const Snapshot> s) {
+    std::lock_guard<std::mutex> lk(sh.m);
+    sh.snap = std::move(s);
+}
+
+static void setError(Shared& sh, const std::string& e) {
+    std::lock_guard<std::mutex> lk(sh.m);
+    sh.error = e;
+}
+
+// ── Thread de simulacao ─────────────────────────────────────────────────────
+static void simThread(Shared* shp) {
+    Shared& sh = *shp;
+    using clock = std::chrono::steady_clock;
+    try {
+        stage("native:world_creating");
+        const auto t0 = clock::now();
+        auto world = std::make_unique<World>(mobileConfig());
+        Run run;
+        RunConfig rc;
+        rc.spawnFounder = false;
+        rc.wildlife = 0.5f;
+        rc.competitors = 0;
+        run.start(*world, rc, 1);
+        LOGI("World criado em %.2f s, %zu celulas",
+             std::chrono::duration<double>(clock::now() - t0).count(), world->cellCount());
+
+        const float dishRadius =
+            0.5f * std::min(world->width(), world->height()) - world->config().dishMargin;
+        float stepMs = 0.0f;
+        bool first = true;
+
+        while (!sh.stop.load()) {
+            const auto s0 = clock::now();
+            world->step(1.0f / 60.0f);
+            run.update(*world, 1.0f / 60.0f);
+            const float ms = static_cast<float>(
+                std::chrono::duration<double, std::milli>(clock::now() - s0).count());
+            stepMs = 0.9f * stepMs + 0.1f * ms;
+
+            auto snap = std::make_shared<Snapshot>();
+            snap->cells = world->cellCount();
+            snap->simTime = world->simTime();
+            snap->stepMs = stepMs;
+            snap->width = world->width();
+            snap->height = world->height();
+            snap->dishRadius = dishRadius;
+            entt::registry& reg = world->registry();
+            for (auto [e, body] : reg.view<RingBody>().each()) {
+                if (body.poly.size() < 3) continue;
+                BodySnap b;
+                b.c = {body.centroid.x, body.centroid.y};
+                b.pts.reserve(body.poly.size());
+                for (const Vec2& p : body.poly) b.pts.push_back({p.x, p.y});
+                if (const CellLook* look = reg.try_get<CellLook>(e))
+                    b.col = {look->r, look->g, look->b, 255};
+                snap->bodies.push_back(std::move(b));
+            }
+            publish(sh, std::move(snap));
+
+            if (first) {
+                first = false;
+                stage("native:running");
+            }
+
+            // Nao correr mais depressa que o tempo real (poupa bateria).
+            const auto elapsed = clock::now() - s0;
+            const auto budget = std::chrono::microseconds(16667);
+            if (elapsed < budget) std::this_thread::sleep_for(budget - elapsed);
+        }
+    } catch (const std::exception& e) {
+        LOGE("simThread excepcao: %s", e.what());
+        stage("native:sim_EXCEPTION");
+        setError(sh, e.what());
+    } catch (...) {
+        stage("native:sim_EXCEPTION");
+        setError(sh, "excepcao desconhecida");
+    }
+}
+
+// Contorno + relleno de una celula. El relleno se dibuja con los dos sentidos de giro: raylib
+// descarta triangulos con el sentido contrario (backface culling).
+static void drawBody(const BodySnap& b, float thick) {
+    const std::size_t n = b.pts.size();
     static std::vector<Vector2> fwd, rev;
     fwd.resize(n + 2);
     rev.resize(n + 2);
-    const Vector2 c = {b.centroid.x, b.centroid.y};
-    fwd[0] = c;
-    rev[0] = c;
+    fwd[0] = b.c;
+    rev[0] = b.c;
     for (std::size_t i = 0; i < n; ++i) {
-        const Vector2 p = {b.poly[i].x, b.poly[i].y};
-        fwd[i + 1] = p;
-        rev[n - i] = p;
+        fwd[i + 1] = b.pts[i];
+        rev[n - i] = b.pts[i];
     }
     fwd[n + 1] = fwd[1];
     rev[n + 1] = rev[1];
+    const Color fill = {b.col.r, b.col.g, b.col.b, 70};
     DrawTriangleFan(fwd.data(), static_cast<int>(n + 2), fill);
     DrawTriangleFan(rev.data(), static_cast<int>(n + 2), fill);
     for (std::size_t i = 0; i < n; ++i)
-        DrawLineEx(fwd[i + 1], fwd[(i + 1) % n + 1], thick, line);
+        DrawLineEx(fwd[i + 1], fwd[(i + 1) % n + 1], thick, b.col);
 }
 
 // ── main: chamado pelo raylib/android_native_app_glue numa thread nativa ──────
@@ -137,84 +242,47 @@ int main(int /*argc*/, char** /*argv*/)
     stage("native:initwindow_ok");
     SetTargetFPS(60);
 
-    std::unique_ptr<World> world;
-    Run run;
-    std::string error;
-    bool created = false;
-    int frame = 0;
-    bool first_sim_frame = true;
+    Shared shared;
+    std::thread sim(simThread, &shared);
 
     Camera2D cam{};
     cam.zoom = 1.0f;
+    bool camInit = false;
     float prevPinch = 0.0f;
-    float stepMs = 0.0f;
 
     while (!WindowShouldClose()) {
         const int w    = GetScreenWidth();
         const int h    = GetScreenHeight();
         const int unit = std::max(14, h > 0 ? h / 28 : 20);
 
-        // ── Criar a placa (depois de 2 frames, para o ecra de loading aparecer) ──
-        if (!created && error.empty() && frame >= 2) {
-            stage("native:world_creating");
-            try {
-                const double t0 = GetTime();
-                world = std::make_unique<World>(mobileConfig());
-                RunConfig rc;
-                rc.spawnFounder = false;
-                rc.wildlife = 0.6f;
-                rc.competitors = 0;
-                run.start(*world, rc, 1);
-                created = true;
-                LOGI("World criado em %.2f s, %zu celulas", GetTime() - t0, world->cellCount());
-
-                const float radius = 0.5f * std::min(world->width(), world->height()) - world->config().dishMargin;
-                cam.target = {0.5f * world->width(), 0.5f * world->height()};
-                cam.zoom = 0.5f * static_cast<float>(std::min(w, h)) / (radius + 20.0f);
-            } catch (const std::exception& e) {
-                error = e.what();
-                LOGE("falha a criar World: %s", e.what());
-                stage("native:world_EXCEPTION");
-            } catch (...) {
-                error = "excepcao desconhecida";
-                stage("native:world_EXCEPTION");
-            }
+        std::shared_ptr<const Snapshot> snap;
+        std::string error;
+        {
+            std::lock_guard<std::mutex> lk(shared.m);
+            snap = shared.snap;
+            error = shared.error;
         }
 
-        // ── Simulacao: 1 passo por frame ──────────────────────────────────────────
-        if (created && error.empty()) {
-            try {
-                const double t0 = GetTime();
-                world->step(1.0f / 60.0f);
-                run.update(*world, 1.0f / 60.0f);
-                stepMs = 0.9f * stepMs + 0.1f * static_cast<float>((GetTime() - t0) * 1000.0);
-                if (first_sim_frame) {
-                    first_sim_frame = false;
-                    stage("native:running");
-                }
-            } catch (const std::exception& e) {
-                error = std::string("step: ") + e.what();
-                LOGE("%s", error.c_str());
-                stage("native:step_EXCEPTION");
-            }
+        if (snap && !camInit) {
+            camInit = true;
+            cam.target = {0.5f * snap->width, 0.5f * snap->height};
+            cam.zoom = 0.5f * static_cast<float>(std::min(w, h)) / (snap->dishRadius + 20.0f);
         }
 
         // ── Toque: arrastar (1 dedo) e pinch (2 dedos) ───────────────────────────
-        if (created) {
-            const int tc = GetTouchPointCount();
-            if (tc == 2) {
-                const Vector2 a = GetTouchPosition(0), b = GetTouchPosition(1);
-                const float d = std::hypot(a.x - b.x, a.y - b.y);
-                if (prevPinch > 1.0f && d > 1.0f)
-                    cam.zoom = std::clamp(cam.zoom * (d / prevPinch), 0.05f, 30.0f);
-                prevPinch = d;
-            } else {
-                prevPinch = 0.0f;
-                if (tc == 1 && IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
-                    const Vector2 d = GetMouseDelta();
-                    cam.target.x -= d.x / cam.zoom;
-                    cam.target.y -= d.y / cam.zoom;
-                }
+        const int tc = GetTouchPointCount();
+        if (tc == 2) {
+            const Vector2 a = GetTouchPosition(0), b = GetTouchPosition(1);
+            const float d = std::hypot(a.x - b.x, a.y - b.y);
+            if (prevPinch > 1.0f && d > 1.0f)
+                cam.zoom = std::clamp(cam.zoom * (d / prevPinch), 0.05f, 30.0f);
+            prevPinch = d;
+        } else {
+            prevPinch = 0.0f;
+            if (tc == 1 && IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
+                const Vector2 d = GetMouseDelta();
+                cam.target.x -= d.x / cam.zoom;
+                cam.target.y -= d.y / cam.zoom;
             }
         }
         cam.offset = {0.5f * static_cast<float>(w), 0.5f * static_cast<float>(h)};
@@ -223,44 +291,33 @@ int main(int /*argc*/, char** /*argv*/)
         BeginDrawing();
         ClearBackground({13, 19, 30, 255});
 
-        if (created && error.empty()) {
+        if (!error.empty()) {
+            DrawText("Erro no motor", unit, unit, unit * 2, {235, 120, 120, 255});
+            DrawText(error.c_str(), unit, unit * 4, unit, {235, 245, 248, 255});
+        } else if (snap) {
             BeginMode2D(cam);
-
-            const Vector2 center = {0.5f * world->width(), 0.5f * world->height()};
-            const float radius = 0.5f * std::min(world->width(), world->height()) - world->config().dishMargin;
-            DrawCircleV(center, radius, {22, 38, 52, 255});
-            DrawCircleLines(static_cast<int>(center.x), static_cast<int>(center.y), radius, {90, 190, 205, 255});
-
+            const Vector2 center = {0.5f * snap->width, 0.5f * snap->height};
+            DrawCircleV(center, snap->dishRadius, {22, 38, 52, 255});
+            DrawCircleLines(static_cast<int>(center.x), static_cast<int>(center.y), snap->dishRadius,
+                            {90, 190, 205, 255});
             const float thick = std::max(1.0f, 1.5f / cam.zoom);
-            entt::registry& reg = world->registry();
-            for (auto [e, body] : reg.view<RingBody>().each()) {
-                std::uint8_t r = 180, g = 185, bl = 160;
-                if (const CellLook* look = reg.try_get<CellLook>(e)) {
-                    r = look->r;
-                    g = look->g;
-                    bl = look->b;
-                }
-                drawBody(body, {r, g, bl, 110}, {r, g, bl, 255}, thick);
-            }
-
+            for (const BodySnap& b : snap->bodies) drawBody(b, thick);
             EndMode2D();
 
             char line[256];
-            std::snprintf(line, sizeof line, "Celulas: %zu  |  t = %.1f s  |  passo %.1f ms  |  %d FPS",
-                          world->cellCount(), world->simTime(), stepMs, GetFPS());
+            std::snprintf(line, sizeof line, "Celulas: %zu  |  t = %.1f s  |  passo %.0f ms  |  %d FPS",
+                          snap->cells, snap->simTime, snap->stepMs, GetFPS());
             DrawText(line, unit, unit, unit, {235, 245, 248, 255});
-        } else if (!error.empty()) {
-            DrawText("Erro no motor", unit, unit, unit * 2, {235, 120, 120, 255});
-            DrawText(error.c_str(), unit, unit * 4, unit, {235, 245, 248, 255});
         } else {
             DrawText("Open Microcosm", unit, unit, unit * 2, {235, 245, 248, 255});
             DrawText("A criar a placa...", unit, unit * 4, unit, {90, 190, 205, 255});
         }
 
         EndDrawing();
-        ++frame;
     }
 
+    shared.stop.store(true);
+    if (sim.joinable()) sim.join();
     CloseWindow();
     stage("native:exit_ok");
     return 0;
