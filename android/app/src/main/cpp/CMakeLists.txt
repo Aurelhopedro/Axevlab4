@@ -1,24 +1,17 @@
 # android/app/src/main/cpp/CMakeLists.txt
-# CMake Android — compilado pelo Gradle/AGP via externalNativeBuild.
-# O root CMakeLists.txt é o ponto de entrada (path "../CMakeLists.txt" no build.gradle).
-# Este ficheiro é usado como referência; o root CMakeLists detecta BIO_ANDROID e compila
-# microcosm_android em vez de microcosm (desktop).
+# Ponto de entrada CMake para o Gradle/AGP (externalNativeBuild).
+# Delega ao CMakeLists.txt raiz com BIO_ANDROID=ON.
 
-cmake_minimum_required(VERSION 3.24)
+cmake_minimum_required(VERSION 3.22.1)
+project(microcosm_android_wrapper)
 
-# Apenas inclui este ficheiro quando referenciado diretamente.
-# A compilação real parte do root CMakeLists.txt com BIO_ANDROID=ON.
-add_library(microcosm_android SHARED android_main.cpp)
+# Inclui o CMakeLists.txt raiz do projecto com BIO_ANDROID activo.
+# O CMAKE_SOURCE_DIR aqui aponta para esta pasta; usamos o caminho relativo ao raiz do repo.
+set(BIO_ANDROID ON CACHE BOOL "" FORCE)
+set(BIO_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+set(BIO_NATIVE OFF CACHE BOOL "" FORCE)
 
-find_library(log-lib log)
-find_library(android-lib android)
-find_library(EGL-lib EGL)
-find_library(GLESv3-lib GLESv3)
+# Caminho para o raiz do repositório (5 níveis acima)
+get_filename_component(REPO_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../../../.." ABSOLUTE)
 
-target_link_libraries(microcosm_android
-    ${log-lib}
-    ${android-lib}
-    ${EGL-lib}
-    ${GLESv3-lib})
-
-target_compile_features(microcosm_android PRIVATE cxx_std_20)
+add_subdirectory("${REPO_ROOT}" "${CMAKE_CURRENT_BINARY_DIR}/root_build")
