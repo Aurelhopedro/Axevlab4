@@ -1,44 +1,89 @@
 // android/app/src/main/cpp/android_main.cpp
 //
-// Etapa 1 do porte para Android: NativeActivity + raylib (PLATFORM_ANDROID).
-//
-// O raylib 5.5 já traz o native_app_glue e define android_main(), que chama este main().
-// Aqui só se prova que a janela, o OpenGL ES e o toque funcionam, antes de ligar o App real
-// (mundo, renderer e interface), que vem nas etapas seguintes.
+// Ponto de entrada nativo do Open Microcosm para Android.
+// Liga o motor biosim completo via raylib PLATFORM_ANDROID.
+// Os assets são lidos de dataDir/assets/ (descarregados pós-instalação)
+// ou fallback para a pasta assets/ dentro do APK (shaders, fonts, lang).
 
 #include <raylib.h>
+#include <android/log.h>
 
-#include <algorithm>
 #include <cstdio>
+#include <cstring>
+#include <string>
 
-int main(int /*argc*/, char** /*argv*/) {
-    InitWindow(0, 0, "Open Microcosm"); // 0 x 0: usa a tela inteira
+// Motor principal — exposto por biosim
+#include "app/app.hpp"
+#include "core/paths.hpp"
+
+#define LOGI(...) __android_log_print(ANDROID_LOG_INFO,  "OpenMicrocosm", __VA_ARGS__)
+#define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, "OpenMicrocosm", __VA_ARGS__)
+
+// dataDir é preenchido pela MicrocosmActivity via JNI antes de InitWindow
+static std::string g_data_dir;
+
+extern "C" {
+
+// Chamado pela MicrocosmActivity.launchEngine() antes de criar a SurfaceView
+JNIEXPORT void JNICALL
+Java_com_axevdigital_openmicrocosm_MicrocosmActivity_nativeSetActivity(
+    JNIEnv* env, jclass /*cls*/,
+    jobject activity, jobject asset_manager, jstring data_dir_jstr)
+{
+    const char* data_dir_cstr = env->GetStringUTFChars(data_dir_jstr, nullptr);
+    g_data_dir = data_dir_cstr;
+    env->ReleaseStringUTFChars(data_dir_jstr, data_dir_cstr);
+
+    // Registar o AssetManager do Android no raylib para que ele consiga
+    // abrir ficheiros da pasta assets/ do APK (shaders, fonts, lang)
+    SetAssetManager(asset_manager);        // raylib 5.5 Android API
+
+    LOGI("dataDir = %s", g_data_dir.c_str());
+}
+
+JNIEXPORT void JNICALL
+Java_com_axevdigital_openmicrocosm_MicrocosmActivity_nativePause(
+    JNIEnv*, jclass) { /* raylib trata automaticamente */ }
+
+JNIEXPORT void JNICALL
+Java_com_axevdigital_openmicrocosm_MicrocosmActivity_nativeResume(
+    JNIEnv*, jclass) { /* raylib trata automaticamente */ }
+
+JNIEXPORT void JNICALL
+Java_com_axevdigital_openmicrocosm_MicrocosmActivity_nativeDestroy(
+    JNIEnv*, jclass) { CloseWindow(); }
+
+} // extern "C"
+
+// ── main ────────────────────────────────────────────────────────────────────
+// raylib PLATFORM_ANDROID define android_main() internamente e chama main().
+int main(int /*argc*/, char** /*argv*/)
+{
+    // O dataDir pode ainda não estar definido se o JNI não foi chamado;
+    // usamos um fallback seguro para o diretório de trabalho do processo.
+    if (g_data_dir.empty()) {
+        LOGE("dataDir não definido — usando fallback /data/data");
+        g_data_dir = "/data/data/com.axevdigital.openmicrocosm/files";
+    }
+
+    // Configurar os paths do motor ANTES de InitWindow
+    // assets do APK  → raylib lê via AssetManager (shaders, fonts, lang)
+    // assets de dados → g_data_dir/assets/content/ (descarregados)
+    bio::paths::set_data_root(g_data_dir + "/assets");
+
+    LOGI("Iniciando Open Microcosm — data_root=%s", (g_data_dir + "/assets").c_str());
+
+    InitWindow(0, 0, "Open Microcosm");
     SetTargetFPS(60);
 
-    while (!WindowShouldClose()) {
-        const int w = GetScreenWidth();
-        const int h = GetScreenHeight();
-        const int unit = std::max(14, h / 22); // tamanho de texto proporcional a tela
-
-        BeginDrawing();
-        ClearBackground({13, 19, 30, 255});
-
-        DrawText("Open Microcosm", unit, unit, unit * 2, {235, 245, 248, 255});
-        DrawText("Etapa 1: raylib + OpenGL ES no Android", unit, unit * 4, unit, {90, 190, 205, 255});
-
-        char line[128];
-        std::snprintf(line, sizeof line, "Tela %d x %d   %d FPS   toques: %d", w, h, GetFPS(), GetTouchPointCount());
-        DrawText(line, unit, unit * 6, unit, {200, 205, 210, 255});
-        DrawText("Toque na tela para desenhar", unit, unit * 8, unit, {150, 160, 170, 255});
-
-        // Uma bolinha por dedo (ate 10 pontos de toque).
-        for (int i = 0; i < GetTouchPointCount(); ++i) {
-            const Vector2 p = GetTouchPosition(i);
-            DrawCircleV(p, static_cast<float>(unit) * 2.0f, {90, 190, 205, 180});
-            DrawCircleLinesV(p, static_cast<float>(unit) * 2.0f, {235, 245, 248, 255});
-        }
-
-        EndDrawing();
+    // Lançar o loop principal do motor
+    try {
+        bio::App app;
+        app.run();          // loop interno com WindowShouldClose()
+    } catch (const std::exception& ex) {
+        LOGE("Excepção não tratada: %s", ex.what());
+    } catch (...) {
+        LOGE("Excepção desconhecida no motor");
     }
 
     CloseWindow();
