@@ -15,3 +15,11 @@ std::string userDataDir();
 // Una carpeta dentro de la de datos (no se crea). Si todavía existe con su nombre viejo (en español,
 // de antes de que los archivos pasaran al inglés) y la nueva no, se renombra: lo guardado no se pierde.
 std::string userDataSubdir(const char* name, const char* legacyName = nullptr);
+
+#if defined(BIO_ANDROID)
+// Android: chamado pela MicrocosmActivity antes de InitWindow para definir
+// o diretório raiz dos assets descarregados (getFilesDir()/assets).
+namespace bio::paths {
+void set_data_root(const std::string& path);
+}
+#endif
