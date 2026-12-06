@@ -1,10 +1,11 @@
 // android/app/src/main/cpp/android_main.cpp
 //
 // Ponto de entrada nativo para raylib PLATFORM_ANDROID.
-// O raylib usa android_native_app_glue internamente: a NativeActivity cria
-// uma thread nativa e chama main() directamente.
-// NAO incluir android_native_app_glue.h — o raylib ja o inclui internamente
-// e expoe GetAndroidApp() via raylib.h.
+// O raylib (PLATFORM_ANDROID) redefine main() como android_main e gere
+// a NativeActivity + surface internamente via android_native_app_glue.
+// NAO usar GetAndroidApp() — nao existe no raylib 5.5.
+// O dataDir e obtido via getFilesDir() passado como variavel de ambiente
+// pela MicrocosmActivity antes de lancar a NativeRaylibActivity.
 
 #include <raylib.h>
 #include <android/log.h>
@@ -13,23 +14,19 @@
 
 #include <string>
 #include <cstdio>
+#include <cstdlib>
 #include <algorithm>
 
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO,  "OpenMicrocosm", __VA_ARGS__)
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, "OpenMicrocosm", __VA_ARGS__)
 
-static std::string get_data_dir()
-{
-    // GetAndroidApp()->activity->internalDataPath = /data/data/<pkg>/files
-    struct android_app* app = GetAndroidApp();
-    if (app && app->activity && app->activity->internalDataPath)
-        return std::string(app->activity->internalDataPath);
-    return "/data/data/com.axevdigital.openmicrocosm/files";
-}
-
 int main(int /*argc*/, char** /*argv*/)
 {
-    std::string data_dir = get_data_dir();
+    // O dataDir e passado pela MicrocosmActivity via variavel de ambiente
+    // antes de iniciar a NativeRaylibActivity.
+    const char* env_dir = std::getenv("MICROCOSM_DATA_DIR");
+    std::string data_dir = env_dir ? env_dir
+                                   : "/data/data/com.axevdigital.openmicrocosm/files";
     LOGI("main(): dataDir = %s", data_dir.c_str());
 
 #if defined(BIO_ANDROID)
