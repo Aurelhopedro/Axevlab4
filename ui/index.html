@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Open Microcosm</title>
+<style>
+:root{--bg:#0d131e;--panel:#121c2b;--line:#23364d;--txt:#ebf5f8;--dim:#8fa6b2;--acc:#5abecd;--barh:62px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Roboto,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#hud{position:fixed;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 6px) 12px 10px;font-size:12px;color:var(--dim);background:linear-gradient(#0d131ee6,transparent);pointer-events:none}
+#banner{position:fixed;top:34px;left:50%;transform:translateX(-50%);background:#1d4e57;color:#ebf5f8;border:1px solid var(--acc);border-radius:20px;padding:6px 14px;font-size:13px;display:none;max-width:90%;text-align:center}
+#bar{position:fixed;left:0;right:0;bottom:0;height:var(--barh);display:flex;gap:6px;padding:8px calc(env(safe-area-inset-right) + 8px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 8px);background:#0d131ef2;border-top:1px solid var(--line);z-index:5}
+#bar button{flex:1;border:1px solid var(--line);background:var(--panel);color:var(--txt);border-radius:10px;font-size:12px;padding:2px;line-height:1.2}
+#bar button b{display:block;font-size:18px;font-weight:400}
+#bar button.on{border-color:var(--acc);background:#173845;color:var(--acc)}
+.sheet{position:fixed;left:0;right:0;bottom:var(--barh);max-height:58%;overflow:auto;background:var(--panel);border-top:1px solid var(--line);border-radius:14px 14px 0 0;padding:12px 14px 16px;transform:translateY(120%);transition:transform .18s;z-index:4}
+.sheet.open{transform:none}
+.sheet h2{margin:0 0 4px;font-size:17px}
+.sheet .sub{color:var(--acc);font-size:12px;margin-bottom:8px}
+.sheet p{margin:6px 0 10px;font-size:13px;line-height:1.45;color:#cfe0e6}
+.sec{margin-top:10px;border-top:1px solid var(--line);padding-top:6px}
+.sec h3{margin:0 0 4px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.ln{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:2px 0}
+.ln span:first-child{color:var(--dim)}
+.ln span:last-child{text-align:right}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}
+.chip{flex:none;border:1px solid var(--line);background:#0d131e;color:var(--txt);border-radius:16px;padding:5px 11px;font-size:12px}
+.chip.on{border-color:var(--acc);color:var(--acc)}
+input[type=search]{width:100%;background:#0d131e;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:8px;margin-bottom:8px;font-size:14px}
+.item{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #1a2a3d;color:var(--txt);padding:11px 4px;font-size:14px}
+.row{margin:10px 0}
+.row label{display:flex;justify-content:space-between;font-size:13px;color:var(--dim)}
+.row input{width:100%}
+.btn{border:1px solid var(--line);background:#0d131e;color:var(--txt);border-radius:8px;padding:9px 14px;font-size:13px;margin-top:6px}
+#msg{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;color:var(--dim);font-size:14px;z-index:9;background:var(--bg)}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">A iniciar…</div>
+<div id="banner"></div>
+
+<div class="sheet" id="info"></div>
+<div class="sheet" id="catalog">
+  <h2>Catálogo</h2>
+  <input type="search" id="q" placeholder="Procurar…">
+  <div class="chips" id="chips"></div>
+  <div id="list"></div>
+</div>
+<div class="sheet" id="medium">
+  <h2>Meio da placa</h2>
+  <div id="sliders"></div>
+  <button class="btn" id="reset">Reiniciar placa</button>
+</div>
+
+<div id="bar">
+  <button id="bMove" class="on"><b>✋</b>Ver</button>
+  <button id="bInfo"><b>🔍</b>Ficha</button>
+  <button id="bCat"><b>➕</b>Inserir</button>
+  <button id="bMed"><b>🌡</b>Meio</button>
+  <button id="bPause"><b>⏸</b>Pausa</button>
+</div>
+<div id="msg"></div>
+
+<script>
+'use strict';
+const A = window.Android;
+const $ = id => document.getElementById(id);
+const cv = $('c'), ctx = cv.getContext('2d');
+let W = 0, H = 0, dpr = 1;
+let F = null;                 // último frame
+let view = {s: 1, x: 0, y: 0};
+let fitted = false;
+let tool = 'view';            // view | info | insert
+let chosen = null;            // ser a inserir {i,n}
+let selAt = null, selR = 10;  // realce da ficha
+let paused = false;
+
+if (!A) {
+  $('msg').style.display = 'flex';
+  $('msg').textContent = 'Esta interface precisa de correr dentro da app Open Microcosm.';
+}
+
+function cmd(s) {
+  try { const r = A.cmd(s); return r ? JSON.parse(r) : {}; }
+  catch (e) { return {error: String(e)}; }
+}
+
+function resize() {
+  dpr = window.devicePixelRatio || 1;
+  W = innerWidth; H = innerHeight;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+}
+addEventListener('resize', resize); resize();
+
+// ---------- frames ----------
+function parse(b64) {
+  const bin = atob(b64), buf = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+  const d = new Float32Array(buf.buffer);
+  return {seq: d[1], t: d[2], cells: d[3], w: d[4], h: d[5], dr: d[6], ms: d[7], paused: d[8] > 0, n: d[9] | 0, d};
+}
+function fit() {
+  const s = Math.min(W, H - 130) * 0.5 / (F.dr + 20);
+  view.s = s; view.x = W / 2 - F.w / 2 * s; view.y = (H - 62) / 2 - F.h / 2 * s;
+  fitted = true;
+}
+function poll() {
+  if (A) {
+    try {
+      const r = A.frame();
+      if (r.startsWith('ERR:')) { $('msg').style.display = 'flex'; $('msg').textContent = 'Erro no motor: ' + r.slice(4); }
+      else if (r) {
+        F = parse(r);
+        if (!fitted) fit();
+        paused = F.paused; $('bPause').innerHTML = paused ? '<b>▶</b>Continuar' : '<b>⏸</b>Pausa';
+        $('hud').textContent = `Células ${F.cells} · t ${F.t.toFixed(1)} s · passo ${F.ms.toFixed(0)} ms`;
+      }
+    } catch (e) { $('hud').textContent = String(e); }
+  }
+  setTimeout(poll, 40);
+}
+
+// ---------- desenho ----------
+function draw() {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = '#0d131e'; ctx.fillRect(0, 0, W, H);
+  if (F) {
+    ctx.setTransform(dpr * view.s, 0, 0, dpr * view.s, dpr * view.x, dpr * view.y);
+    const cx = F.w / 2, cy = F.h / 2, lw = Math.max(1 / view.s, 0.6);
+    ctx.beginPath(); ctx.arc(cx, cy, F.dr, 0, 6.2832);
+    ctx.fillStyle = '#162634'; ctx.fill();
+    ctx.lineWidth = 2 / view.s; ctx.strokeStyle = '#5abecd'; ctx.stroke();
+    const d = F.d; let p = 10;
+    ctx.lineWidth = lw; ctx.lineJoin = 'round';
+    for (let k = 0; k < F.n; k++) {
+      const n = d[p + 5] | 0, c = `${d[p] | 0},${d[p + 1] | 0},${d[p + 2] | 0}`;
+      ctx.beginPath(); ctx.moveTo(d[p + 6], d[p + 7]);
+      for (let i = 1; i < n; i++) ctx.lineTo(d[p + 6 + 2 * i], d[p + 7 + 2 * i]);
+      ctx.closePath();
+      ctx.fillStyle = `rgba(${c},.32)`; ctx.fill();
+      ctx.strokeStyle = `rgb(${c})`; ctx.stroke();
+      p += 6 + 2 * n;
+    }
+    if (selAt) {
+      ctx.beginPath(); ctx.arc(selAt[0], selAt[1], selR + 6 / view.s, 0, 6.2832);
+      ctx.lineWidth = 2 / view.s; ctx.strokeStyle = '#ffd34d'; ctx.stroke();
+    }
+  }
+  requestAnimationFrame(draw);
+}
+
+// ---------- toque: 1 dedo arrasta, toque curto age, 2 dedos zoom ----------
+const ptrs = new Map(); let tap = null, pinch = null;
+function two() { const [a, b] = [...ptrs.values()]; return {dist: Math.hypot(a.x - b.x, a.y - b.y) || 1, mid: {x: (a.x + b.x) / 2, y: (a.y + b.y) / 2}}; }
+function zoomAt(c, k) {
+  const ns = Math.min(Math.max(view.s * k, 0.05), 40), k2 = ns / view.s;
+  view.x = c.x - (c.x - view.x) * k2; view.y = c.y - (c.y - view.y) * k2; view.s = ns;
+}
+cv.addEventListener('pointerdown', e => {
+  cv.setPointerCapture(e.pointerId);
+  ptrs.set(e.pointerId, {x: e.clientX, y: e.clientY});
+  if (ptrs.size === 1) tap = {x: e.clientX, y: e.clientY, t: Date.now(), moved: false};
+  else { if (tap) tap.moved = true; pinch = two(); }
+});
+cv.addEventListener('pointermove', e => {
+  const p = ptrs.get(e.pointerId); if (!p) return;
+  const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+  if (ptrs.size === 1) {
+    view.x += dx; view.y += dy;
+    if (tap && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 10) tap.moved = true;
+  } else if (ptrs.size === 2 && pinch) {
+    const n = two();
+    zoomAt(n.mid, n.dist / pinch.dist);
+    view.x += n.mid.x - pinch.mid.x; view.y += n.mid.y - pinch.mid.y;
+    pinch = n;
+  }
+});
+function up(e) {
+  if (ptrs.size === 1 && tap && !tap.moved && Date.now() - tap.t < 600) onTap(e.clientX, e.clientY);
+  ptrs.delete(e.pointerId);
+  if (ptrs.size < 2) pinch = null;
+  if (ptrs.size === 0) tap = null;
+}
+cv.addEventListener('pointerup', up);
+cv.addEventListener('pointercancel', e => { ptrs.delete(e.pointerId); pinch = null; tap = null; });
+cv.addEventListener('wheel', e => { e.preventDefault(); zoomAt({x: e.clientX, y: e.clientY}, e.deltaY < 0 ? 1.12 : 0.89); }, {passive: false});
+
+function toWorld(sx, sy) { return [(sx - view.x) / view.s, (sy - view.y) / view.s]; }
+function onTap(sx, sy) {
+  if (!A || !F) return;
+  const [x, y] = toWorld(sx, sy);
+  if (tool === 'insert' && chosen) {
+    const r = cmd(`spawn ${chosen.i} ${x.toFixed(1)} ${y.toFixed(1)}`);
+    banner(r.error ? r.error : `${chosen.n} inserido`);
+    return;
+  }
+  const ins = cmd(`pick ${x.toFixed(1)} ${y.toFixed(1)} ${(16 / view.s).toFixed(2)}`);
+  if (ins.valid) { setTool('info'); showInfo(ins); }
+  else { closeSheets(); selAt = null; if (tool === 'info') banner('Nada aqui. Toca num organismo.'); }
+}
+
+// ---------- ficha ----------
+let infoOpen = false;
+function showInfo(ins) {
+  const el = $('info'); el.innerHTML = '';
+  const h = document.createElement('h2'); h.textContent = ins.title + (ins.dead ? ' (morreu)' : ''); el.appendChild(h);
+  const s = document.createElement('div'); s.className = 'sub'; s.textContent = ins.subtitle || ''; el.appendChild(s);
+  if (ins.headline) { const q = document.createElement('p'); q.textContent = ins.headline; el.appendChild(q); }
+  if (ins.blurb) { const q = document.createElement('p'); q.textContent = ins.blurb; el.appendChild(q); }
+  (ins.sections || []).forEach(sec => {
+    const d = document.createElement('div'); d.className = 'sec';
+    const t = document.createElement('h3'); t.textContent = sec.t; d.appendChild(t);
+    sec.l.forEach(([a, b]) => {
+      const r = document.createElement('div'); r.className = 'ln';
+      const x = document.createElement('span'), y = document.createElement('span');
+      x.textContent = a; y.textContent = b; r.appendChild(x); r.appendChild(y); d.appendChild(r);
+    });
+    el.appendChild(d);
+  });
+  selAt = ins.at; selR = ins.radius || 10;
+  openSheet('info'); infoOpen = true;
+}
+setInterval(() => {
+  if (!infoOpen || !A) return;
+  const ins = cmd('info');
+  if (ins.valid) { const sc = $('info').scrollTop; showInfo(ins); $('info').scrollTop = sc; }
+}, 800);
+
+// ---------- ferramentas / folhas ----------
+function closeSheets() { document.querySelectorAll('.sheet').forEach(s => s.classList.remove('open')); infoOpen = false; }
+function openSheet(id) { document.querySelectorAll('.sheet').forEach(s => s.classList.toggle('open', s.id === id)); if (id !== 'info') infoOpen = false; }
+function setTool(t) {
+  tool = t;
+  $('bMove').classList.toggle('on', t === 'view');
+  $('bInfo').classList.toggle('on', t === 'info');
+  $('bCat').classList.toggle('on', t === 'insert');
+  if (t !== 'insert') $('banner').style.display = 'none';
+}
+let bt = 0;
+function banner(txt) {
+  const b = $('banner'); b.textContent = txt; b.style.display = 'block';
+  clearTimeout(bt); bt = setTimeout(() => { if (tool !== 'insert') b.style.display = 'none'; }, 2200);
+}
+$('bMove').onclick = () => { setTool('view'); closeSheets(); selAt = null; };
+$('bInfo').onclick = () => { setTool('info'); closeSheets(); banner('Toca num organismo para ver a ficha'); };
+$('bPause').onclick = () => { cmd('pause ' + (paused ? 0 : 1)); };
+
+// catálogo
+let catalog = null, cat = 'Todos';
+function renderCatalog() {
+  const q = $('q').value.trim().toLowerCase();
+  const cats = ['Todos', ...new Set(catalog.map(x => x.c))];
+  const chips = $('chips'); chips.innerHTML = '';
+  cats.forEach(c => { const b = document.createElement('button'); b.className = 'chip' + (c === cat ? ' on' : ''); b.textContent = c; b.onclick = () => { cat = c; renderCatalog(); }; chips.appendChild(b); });
+  const list = $('list'); list.innerHTML = '';
+  catalog.filter(x => (cat === 'Todos' || x.c === cat) && (!q || x.n.toLowerCase().includes(q))).forEach(x => {
+    const b = document.createElement('button'); b.className = 'item'; b.textContent = x.n;
+    b.onclick = () => { chosen = x; setTool('insert'); closeSheets(); const bn = $('banner'); bn.textContent = `Toca na placa para inserir: ${x.n}`; bn.style.display = 'block'; };
+    list.appendChild(b);
+  });
+}
+$('q').oninput = () => catalog && renderCatalog();
+$('bCat').onclick = () => {
+  if (!A) return;
+  if (!catalog) { const r = cmd('catalog'); catalog = Array.isArray(r) ? r : []; }
+  setTool('insert'); openSheet('catalog'); renderCatalog();
+};
+
+// meio
+const SL = [
+  ['temperature', 'Temperatura (°C)', 0, 50, 0.5],
+  ['light', 'Luz', 0, 2, 0.05],
+  ['salinity', 'Salinidade (PSU)', 0, 40, 0.5],
+  ['nutrients', 'Matéria orgânica (µM)', 0, 3000, 10],
+  ['phosphate', 'Fosfato (µM)', 0, 500, 5],
+  ['nitrogen', 'Nitrogénio (µM)', 0, 3000, 10],
+];
+$('bMed').onclick = () => {
+  if (!A) return;
+  const m = cmd('medium'), box = $('sliders'); box.innerHTML = '';
+  SL.forEach(([k, name, lo, hi, st]) => {
+    const v = Math.min(Math.max(+m[k] || 0, lo), hi);
+    const r = document.createElement('div'); r.className = 'row';
+    const l = document.createElement('label'), a = document.createElement('span'), b = document.createElement('span');
+    a.textContent = name; b.textContent = v.toFixed(st < 1 ? 2 : 0); l.appendChild(a); l.appendChild(b);
+    const i = document.createElement('input'); i.type = 'range'; i.min = lo; i.max = hi; i.step = st; i.value = v;
+    i.oninput = () => { b.textContent = (+i.value).toFixed(st < 1 ? 2 : 0); };
+    i.onchange = () => { cmd(`set ${k} ${i.value}`); };
+    r.appendChild(l); r.appendChild(i); box.appendChild(r);
+  });
+  setTool('view'); openSheet('medium');
+};
+$('reset').onclick = () => { cmd('reset'); fitted = false; selAt = null; closeSheets(); banner('Placa reiniciada'); };
+
+poll(); draw();
+</script>
+</body>
+</html>
