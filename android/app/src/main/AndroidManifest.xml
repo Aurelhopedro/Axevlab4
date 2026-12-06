@@ -16,12 +16,8 @@
         android:usesCleartextTraffic="false">
 
         <!--
-            NativeActivity e necessaria para o raylib PLATFORM_ANDROID.
-            O raylib usa android_native_app_glue que depende de ANativeActivity.
-            O android_main.cpp/main() e chamado directamente pelo raylib,
-            sem necessidade de GLSurfaceView nem de Activity Java customizada.
-            O download do content pack e feito em Java por MicrocosmActivity
-            antes de iniciar a NativeActivity.
+            MicrocosmActivity e a launcher activity.
+            Faz o download dos assets e depois lanca a NativeActivity do raylib.
         -->
         <activity
             android:name=".MicrocosmActivity"
@@ -35,8 +31,14 @@
             </intent-filter>
         </activity>
 
+        <!--
+            NativeActivity gerida directamente pelo raylib via android_native_app_glue.
+            NAO herda de NativeActivity em Java — e a android.app.NativeActivity padrao
+            que o raylib/android_native_app_glue espera.
+            O lib_name deve corresponder ao nome da .so: microcosm_android.
+        -->
         <activity
-            android:name="com.axevdigital.openmicrocosm.NativeRaylibActivity"
+            android:name="android.app.NativeActivity"
             android:configChanges="orientation|screenSize|keyboardHidden|keyboard|navigation|screenLayout|uiMode"
             android:exported="false"
             android:screenOrientation="landscape">
