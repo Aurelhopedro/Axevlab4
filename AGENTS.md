@@ -28,6 +28,65 @@ Reference documents (all in [`docs/`](docs/README.md), in English):
 - [`docs/design/`](docs/design/principles.md): design principles, the idea backlog and the
   candidate beings and experiments (what they reuse from the engine and what they lack).
 
+## Android Build
+
+The project supports Android (arm64-v8a) via NDK + CMake + Gradle.
+
+### Structure
+
+```
+android/
+  settings.gradle          — root Gradle project
+  build.gradle             — top-level build file
+  gradle.properties        — Gradle/AGP configuration
+  gradlew                  — Gradle wrapper script
+  gradle/wrapper/          — wrapper properties
+  app/
+    build.gradle           — app module with externalNativeBuild → root CMakeLists.txt
+    src/main/
+      AndroidManifest.xml  — fullscreen landscape, OpenGL ES 3.0
+      cpp/
+        android_main.cpp   — JNI bridge (Activity ↔ C++ engine)
+        CMakeLists.txt     — reference module (root CMakeLists.txt is the entry point)
+      java/com/axevdigital/openmicrocosm/
+        MicrocosmActivity.java    — Android Activity (JNI lifecycle)
+        MicrocosmSurfaceView.java — GLSurfaceView + touch input
+      res/values/strings.xml
+```
+
+### How it works
+
+- `CMakeLists.txt` detects `BIO_ANDROID=ON` (set by AGP toolchain or manually).
+- When `BIO_ANDROID` is ON: compiles `biosim` (the full scientific engine), `imgui_lib`, and `microcosm_android` (shared library loaded by Java).
+- When `BIO_ANDROID` is OFF: desktop build is unchanged (microcosm, microcosm_bench, microcosm_batch, tests).
+- `android_main.cpp` is the JNI bridge: `MicrocosmActivity` → `nativeSetActivity/nativePause/nativeResume/nativeDestroy`; `MicrocosmSurfaceView.Renderer` → `nativeInit/nativeResize/nativeDrawFrame`; touch events → `nativeTouchDown/Move/Up/Cancel`.
+- Assets are packaged inside the APK (`sourceSets.main.assets.srcDirs = ['../assets']`).
+- OpenMP is not used on Android (NDK does not ship libgomp reliably for arm64); OpenMP code in `biosim` is guarded by `BIO_ANDROID`.
+
+### Building locally
+
+```sh
+export ANDROID_SDK_ROOT=<your-sdk>
+export ANDROID_NDK=$ANDROID_SDK_ROOT/ndk/26.3.11579264
+cd android
+./gradlew assembleDebug
+# APK: android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+### GitHub Actions
+
+`.github/workflows/android.yml` builds debug and release-unsigned APKs on every push to main/master (and on `workflow_dispatch`). Both are uploaded as artefacts with 30-day retention.
+
+### Rules for Android changes
+
+- Do not modify simulation logic (`biosim`) for Android. If a compatibility issue appears, add an `#ifdef BIO_ANDROID` guard.
+- Do not add new libraries for Android without necessity. The only Android-specific dependencies are NDK system libraries (log, android, EGL, GLESv3).
+- Touch input passes through `MicrocosmSurfaceView` and is stored in `g_touches[]`; the engine reads it in `microcosm_android_step()`.
+- Asset loading uses `AAssetManager` via JNI; `g_asset_manager` is set before `nativeInit` is called.
+- The `microcosm_android` shared library name must match `System.loadLibrary("microcosm_android")` in `MicrocosmActivity.java`.
+
+---
+
 ## Sandbox
 
 There is no game run, score or victory: it is a laboratory. The user prepares a plate, observes it
@@ -152,7 +211,7 @@ Use **only** these. To add another one, propose it first and wait for approval. 
 | Dear ImGui | 1.91.9b (docking branch) | Laboratory UI: dockable panels, menus, tools. Own raylib backend (`ui/imgui_raylib`), no rlImGui |
 | ImPlot | 1.0 | Live plots of the Graphs panel (compiled inside `imgui_lib`) |
 | EnTT | 3.14 | ECS for organisms and high-level entities |
-| OpenMP | system | Parallelism of the simulation loops |
+| OpenMP | system | Parallelism of the simulation loops (desktop only; not used on Android) |
 | Tracy | 0.11 | Profiling (`profile` preset) |
 | doctest | 2.4.11 | Tests of physical invariants (`tests/`, target `microcosm_tests`) |
 | toml++ | 3.4.0 | Content as data, with its sources (`assets/content/`, [`docs/content/`](docs/content/README.md)) |
@@ -160,7 +219,7 @@ Use **only** these. To add another one, propose it first and wait for approval. 
 Approvable candidate when its phase requires it: **FastNoiseLite** (procedural generation).
 
 Every dependency is fetched with `FetchContent` at a fixed version in `CMakeLists.txt`. No system
-packages are used, except OpenMP. Repository tools in `tools/` are Python 3 scripts using only the
+packages are used, except OpenMP (desktop). Repository tools in `tools/` are Python 3 scripts using only the
 standard library.
 
 ## Build
@@ -183,6 +242,8 @@ Assets are looked for next to the executable (`core/paths`) and, in development,
 user data in the platform's folder (`userDataDir`). `tools/ci.sh` is the local CI (`--todo`,
 `--paquetes`); `ctest -L rapidos` is the quick check. macOS is not tested (community supported, see
 the README).
+
+**Android:** `cd android && ./gradlew assembleDebug` (requires `ANDROID_SDK_ROOT` and NDK 26 installed). The APK is built by GitHub Actions (`.github/workflows/android.yml`) on every push to main/master.
 
 **Measuring:** `microcosm_bench` runs a fixed drop headless and gives ms/step, the census and a checksum
 of the state (`--casa`: sperm kinematics; `--wildlife 3` ≈ 700 cells, `--gpu` uses the GPU solver
@@ -703,6 +764,7 @@ assets/
   icon/             program icon (SVG source, PNG, ICO, Windows resource)
   lang/             UI languages (`<code>.txt`, lines key<TAB>translation)
   shaders/          GLSL 330 (and compute shaders)
+android/            Android project (NDK + CMake + Gradle)
 docs/               documentation (English): roadmap, mechanics, content, beings, validation, bugs,
                     design, img
 packaging/          desktop integration (Linux launcher)
@@ -720,7 +782,7 @@ simulation state.
 
 - In hot loops there is no memory allocation per frame: buffers are reused.
 - Parallelise with OpenMP only when each iteration writes to its own index. With crossed writes, use
-  per-thread buffers and a reduction.
+  per-thread buffers and a reduction. OpenMP is not used on Android.
 - Every new simulation function gets a `PROFILE_SCOPE`. Measure with Tracy before optimising.
 - Goal: **60 FPS** with the content of the current phase on mid-range desktop hardware.
 
