@@ -1,0 +1,190 @@
+name: Release Content Pack
+
+# Corre quando se cria uma tag vX.Y.Z, ou manualmente
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag do release (ex: v0.1.0)'
+        required: true
+        default: 'v0.1.0'
+
+jobs:
+  package-content:
+    name: Empacotar assets/content e fazer release
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Determinar tag
+        id: tag
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "TAG=${{ github.event.inputs.tag }}" >> $GITHUB_OUTPUT
+          else
+            echo "TAG=${GITHUB_REF_NAME}" >> $GITHUB_OUTPUT
+          fi
+
+      # ── Empacotar content/base ────────────────────────────────────────────
+      - name: Criar content-base.zip
+        run: |
+          cd assets
+          zip -r ../content-base.zip content/
+          cd ..
+          echo "Tamanho do pack:"
+          du -sh content-base.zip
+
+      # ── Empacotar shaders + fonts + lang (incluídos no APK mas úteis separados) ──
+      - name: Criar shaders-fonts-lang.zip
+        run: |
+          cd assets
+          zip -r ../shaders-fonts-lang.zip shaders/ fonts/ lang/ || true
+          cd ..
+
+      # ── Criar ou actualizar o GitHub Release ──────────────────────────────
+      - name: Criar release e fazer upload dos packs
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.tag.outputs.TAG }}
+          name: "Open Microcosm ${{ steps.tag.outputs.TAG }}"
+          body: |
+            ## Open Microcosm ${{ steps.tag.outputs.TAG }}
+
+            ### Ficheiros deste release
+
+            | Ficheiro | Descrição |
+            |---|---|
+            | `content-base.zip` | Content pack — descarregado automaticamente pelo app na 1ª abertura |
+            | `shaders-fonts-lang.zip` | Shaders, fontes e traduções (opcional, já incluídos no APK) |
+            | `OpenMicrocosm-arm64-debug.apk` | APK de debug (ARM64) |
+            | `OpenMicrocosm-arm64-release-unsigned.apk` | APK de release não assinado (ARM64) |
+
+            > **Instalação**: instala o APK → abre o app → o content pack é descarregado automaticamente (~5 MB).
+          files: |
+            content-base.zip
+            shaders-fonts-lang.zip
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # ── Build do APK e attach ao mesmo release ───────────────────────────────
+  build-apk:
+    name: Build APK e attach ao release
+    needs: package-content
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Determinar tag
+        id: tag
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "TAG=${{ github.event.inputs.tag }}" >> $GITHUB_OUTPUT
+          else
+            echo "TAG=${GITHUB_REF_NAME}" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Fix launcher icons
+        run: python3 tools/fix_icons.py android/app/src/main/res
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Android SDK
+        run: |
+          echo "ANDROID_HOME=$ANDROID_SDK_ROOT" >> $GITHUB_ENV
+          yes | $ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager --licenses || true
+
+      - name: Install NDK 26 e CMake
+        run: |
+          $ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager \
+            "ndk;26.3.11579264" \
+            "cmake;3.22.1"
+          echo "ANDROID_NDK=$ANDROID_SDK_ROOT/ndk/26.3.11579264" >> $GITHUB_ENV
+
+      - name: Install ninja
+        run: sudo apt-get install -y ninja-build
+
+      - name: Cache deps
+        id: cache-deps
+        uses: actions/cache@v4
+        with:
+          path: _deps_cache
+          key: android-deps-v3-${{ hashFiles('CMakeLists.txt') }}
+
+      - name: Pre-fetch deps
+        if: steps.cache-deps.outputs.cache-hit != 'true'
+        run: |
+          cmake \
+            -S . -B _deps_build -G Ninja \
+            -DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK/build/cmake/android.toolchain.cmake \
+            -DANDROID_ABI=arm64-v8a \
+            -DANDROID_PLATFORM=android-26 \
+            -DANDROID_STL=c++_shared \
+            -DBIO_ANDROID=ON \
+            -DBIO_BUILD_TESTS=OFF \
+            -DBIO_NATIVE=OFF \
+            -DFETCHCONTENT_BASE_DIR=$(pwd)/_deps_cache \
+            2>&1 | tail -30 || true
+
+      - name: Download gradle-wrapper.jar
+        run: |
+          mkdir -p android/gradle/wrapper
+          curl -fsSL \
+            "https://raw.githubusercontent.com/gradle/gradle/v8.6.0/gradle/wrapper/gradle-wrapper.jar" \
+            -o android/gradle/wrapper/gradle-wrapper.jar
+
+      - name: Set Gradle JVM memory
+        run: echo "org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=512m" >> android/gradle.properties
+
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('android/**/*.gradle*') }}
+
+      - name: Make gradlew executable
+        run: chmod +x android/gradlew
+
+      - name: Build debug APK
+        working-directory: android
+        env:
+          ANDROID_NDK: ${{ env.ANDROID_NDK }}
+        run: |
+          ./gradlew assembleDebug --no-daemon \
+            -Pandroid.injected.additional.cmake.args="-DFETCHCONTENT_BASE_DIR=$(pwd)/../_deps_cache -DFETCHCONTENT_UPDATES_DISCONNECTED=ON"
+
+      - name: Build release APK (unsigned)
+        working-directory: android
+        env:
+          ANDROID_NDK: ${{ env.ANDROID_NDK }}
+        run: |
+          ./gradlew assembleRelease --no-daemon \
+            -Pandroid.injected.additional.cmake.args="-DFETCHCONTENT_BASE_DIR=$(pwd)/../_deps_cache -DFETCHCONTENT_UPDATES_DISCONNECTED=ON"
+
+      - name: Attach APKs ao release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.tag.outputs.TAG }}
+          files: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/apk/release/app-release-unsigned.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
