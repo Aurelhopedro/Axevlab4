@@ -7,7 +7,6 @@ on:
       - 'android/**'
       - 'src/**'
       - 'CMakeLists.txt'
-      - 'CMakePresets.json'
       - '.github/workflows/android.yml'
   pull_request:
     branches: [main, master]
@@ -34,7 +33,7 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Setup Android SDK
+      - name: Setup Android SDK licenses
         run: |
           echo "ANDROID_HOME=$ANDROID_SDK_ROOT" >> $GITHUB_ENV
           yes | $ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager --licenses || true
@@ -45,9 +44,46 @@ jobs:
             "ndk;26.3.11579264" \
             "cmake;3.22.1"
           echo "ANDROID_NDK=$ANDROID_SDK_ROOT/ndk/26.3.11579264" >> $GITHUB_ENV
+          echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/26.3.11579264" >> $GITHUB_ENV
 
-      - name: Install Ninja
-        run: sudo apt-get install -y ninja-build
+      - name: Install system CMake and Ninja
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y cmake ninja-build
+          cmake --version
+
+      - name: Cache deps (raylib, EnTT, imgui, implot, toml++)
+        id: cache-deps
+        uses: actions/cache@v4
+        with:
+          path: _deps_cache
+          key: android-deps-v3-${{ hashFiles('CMakeLists.txt') }}
+
+      - name: Pre-fetch dependencies with system CMake
+        if: steps.cache-deps.outputs.cache-hit != 'true'
+        run: |
+          export ANDROID_NDK=$ANDROID_SDK_ROOT/ndk/26.3.11579264
+          cmake \
+            -S . \
+            -B _deps_build \
+            -G Ninja \
+            -DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK/build/cmake/android.toolchain.cmake \
+            -DANDROID_ABI=arm64-v8a \
+            -DANDROID_PLATFORM=android-26 \
+            -DANDROID_STL=c++_shared \
+            -DBIO_ANDROID=ON \
+            -DBIO_BUILD_TESTS=OFF \
+            -DBIO_NATIVE=OFF \
+            -DFETCHCONTENT_BASE_DIR=$(pwd)/_deps_cache \
+            2>&1 | tail -30 || true
+          # Se falhou no configure mas os downloads terminaram, está OK
+          ls _deps_cache/ || true
+
+      - name: Copy deps cache for Gradle build
+        run: |
+          # O Gradle vai usar o mesmo FETCHCONTENT_BASE_DIR
+          mkdir -p _deps_cache
+          echo "FETCHCONTENT_BASE_DIR=$(pwd)/_deps_cache" >> $GITHUB_ENV
 
       - name: Download gradle-wrapper.jar
         run: |
@@ -72,53 +108,30 @@ jobs:
       - name: Make Gradle wrapper executable
         run: chmod +x android/gradlew
 
-      - name: Run CMake configure manually (debug)
-        run: |
-          export ANDROID_NDK=$ANDROID_SDK_ROOT/ndk/26.3.11579264
-          CMAKE=$ANDROID_SDK_ROOT/cmake/3.22.1/bin/cmake
-          $CMAKE \
-            -S . \
-            -B /tmp/cmake_test \
-            -G Ninja \
-            -DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK/build/cmake/android.toolchain.cmake \
-            -DANDROID_ABI=arm64-v8a \
-            -DANDROID_PLATFORM=android-26 \
-            -DANDROID_STL=c++_shared \
-            -DANDROID_NDK=$ANDROID_NDK \
-            -DCMAKE_SYSTEM_NAME=Android \
-            -DBIO_ANDROID=ON \
-            -DBIO_BUILD_TESTS=OFF \
-            -DBIO_NATIVE=OFF \
-            2>&1 | tee /tmp/cmake_configure.log || true
-          echo "=== CMake configure log ==="
-          cat /tmp/cmake_configure.log
-
-      - name: Build debug APK (verbose)
+      - name: Build debug APK
         working-directory: android
         env:
           ANDROID_NDK: ${{ env.ANDROID_NDK }}
+          FETCHCONTENT_BASE_DIR: ${{ env.FETCHCONTENT_BASE_DIR }}
         run: |
           ./gradlew assembleDebug \
             --no-daemon \
-            --info \
+            -Pandroid.injected.additional.cmake.args="-DFETCHCONTENT_BASE_DIR=$FETCHCONTENT_BASE_DIR -DFETCHCONTENT_UPDATES_DISCONNECTED=ON" \
             2>&1 | tee /tmp/gradle-full.log || true
-          echo "======= ERROS ENCONTRADOS ======="
-          grep -E "^(FAILURE|FAILED|error:|Error|CMake Error|Exception|> Task|Caused by|What went wrong)" \
-            /tmp/gradle-full.log | head -100 || true
-          echo "======= FIM DOS ERROS ======="
+          echo "======= ERROS ======="
+          grep -E "(FAILURE|FAILED|CMake Error|error:)" /tmp/gradle-full.log | head -60 || true
+          echo "======= FIM ======="
           grep -q "BUILD SUCCESSFUL" /tmp/gradle-full.log || exit 1
 
-      - name: Upload full build log
+      - name: Upload build log on failure
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: gradle-build-log
-          path: |
-            /tmp/gradle-full.log
-            /tmp/cmake_configure.log
+          path: /tmp/gradle-full.log
           retention-days: 3
 
-      - name: Upload APK artifact
+      - name: Upload debug APK
         if: success()
         uses: actions/upload-artifact@v4
         with:
@@ -131,8 +144,10 @@ jobs:
         working-directory: android
         env:
           ANDROID_NDK: ${{ env.ANDROID_NDK }}
+          FETCHCONTENT_BASE_DIR: ${{ env.FETCHCONTENT_BASE_DIR }}
         run: |
-          ./gradlew assembleRelease --no-daemon --stacktrace
+          ./gradlew assembleRelease --no-daemon \
+            -Pandroid.injected.additional.cmake.args="-DFETCHCONTENT_BASE_DIR=$FETCHCONTENT_BASE_DIR -DFETCHCONTENT_UPDATES_DISCONNECTED=ON"
 
       - name: Upload release APK
         if: success()
