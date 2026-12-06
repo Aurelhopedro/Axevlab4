@@ -30,7 +30,7 @@ import java.util.zip.ZipInputStream;
 
 /**
  * Activity de arranque: faz o download do content pack e dos shaders/fonts/lang
- * (primeira vez) e depois lanca a NativeRaylibActivity onde o raylib/main() corre.
+ * (primeira vez) e depois lanca a android.app.NativeActivity onde o raylib corre.
  */
 public class MicrocosmActivity extends Activity {
 
@@ -159,7 +159,7 @@ public class MicrocosmActivity extends Activity {
             }
 
             prefs.edit().putInt(PREF_PACK_VERSION, CONTENT_PACK_VERSION).apply();
-            Log.i(TAG, "Todos os assets instalados com sucesso.");
+            Log.i(TAG, "Todos os assets instalados. A lancar NativeActivity...");
             launchEngine(dataDir);
 
         } catch (Exception e) {
@@ -228,20 +228,33 @@ public class MicrocosmActivity extends Activity {
             .show();
     }
 
-    // ── Lancar motor nativo (NativeRaylibActivity + raylib) ───────────────────
+    // ── Lancar NativeActivity do raylib ───────────────────────────────────────
     private void launchEngine(String dataDir) {
         mainHandler.post(() -> {
             setLoadingMessage("A carregar motor\u2026");
 
-            // Log para diagnostico
             Log.i(TAG, "dataDir=" + dataDir);
             Log.i(TAG, "shaders existe: " + new File(dataDir, "assets/shaders").exists());
             Log.i(TAG, "fonts existe: "   + new File(dataDir, "assets/fonts").exists());
             Log.i(TAG, "content existe: " + new File(dataDir, "assets/content").exists());
-            Log.i(TAG, "A lancar NativeRaylibActivity...");
 
-            Intent intent = new Intent(this, NativeRaylibActivity.class);
-            intent.putExtra("MICROCOSM_DATA_DIR", dataDir);
+            // Passa dataDir como variavel de ambiente via Intent
+            // A NativeActivity standard nao tem um onCreate Java para interceptar,
+            // mas o android_main.cpp le MICROCOSM_DATA_DIR via getenv() depois de setenv()
+            // ser chamado no JNI — aqui usamos um approach diferente:
+            // escrevemos o dataDir num ficheiro de configuracao que o main() le.
+            try {
+                File configFile = new File(dataDir, "microcosm_data_dir.txt");
+                try (java.io.FileWriter fw = new java.io.FileWriter(configFile)) {
+                    fw.write(dataDir);
+                }
+                Log.i(TAG, "Config escrita: " + configFile.getAbsolutePath());
+            } catch (Exception e) {
+                Log.e(TAG, "Erro ao escrever config: " + e.getMessage());
+            }
+
+            // Lanca a android.app.NativeActivity padrao — o raylib gere-a internamente
+            Intent intent = new Intent(this, android.app.NativeActivity.class);
             startActivity(intent);
             finish();
         });
