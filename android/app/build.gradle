@@ -29,7 +29,8 @@ android {
 
     externalNativeBuild {
         cmake {
-            path "src/main/cpp/CMakeLists.txt"
+            // Aponta directamente para o CMakeLists.txt raiz do repositório
+            path "../../../../CMakeLists.txt"
             version "3.22.1"
         }
     }
