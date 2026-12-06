@@ -6,6 +6,7 @@
 
 #include <raylib.h>
 #include <android/log.h>
+#include <android/native_activity.h>
 
 #include "core/paths.hpp"
 
@@ -17,6 +18,14 @@
 
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO,  "OpenMicrocosm", __VA_ARGS__)
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, "OpenMicrocosm", __VA_ARGS__)
+
+// A NativeActivity procura ANativeActivity_onCreate na .so via dlsym.
+// Como o raylib/native_app_glue vem de uma biblioteca ESTATICA, o linker
+// descarta esse simbolo se ninguem o referenciar (a flag -u do CMake do raylib
+// nao se propaga para o nosso alvo). Esta referencia forca-o a ficar na .so.
+__attribute__((used))
+static void (*const kKeepNativeActivityOnCreate)(ANativeActivity*, void*, size_t) =
+    &ANativeActivity_onCreate;
 
 // Ler dataDir do ficheiro de config escrito pela MicrocosmActivity.
 // O raylib expoe GetAndroidApp() mas so apos InitWindow — usamos o ficheiro.
