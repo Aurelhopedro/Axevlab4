@@ -2,6 +2,8 @@ package com.axevdigital.openmicrocosm;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -12,17 +14,23 @@ import android.util.Log;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
-import android.widget.ProgressBar;
-import android.widget.TextView;
+import android.widget.Button;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
+import android.widget.ScrollView;
+import android.widget.TextView;
 
 import java.io.BufferedInputStream;
+import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.zip.ZipEntry;
@@ -31,6 +39,10 @@ import java.util.zip.ZipInputStream;
 /**
  * Activity de arranque: faz o download do content pack e dos shaders/fonts/lang
  * (primeira vez) e depois lanca a android.app.NativeActivity onde o raylib corre.
+ *
+ * DIAGNOSTICO: escreve "stage.txt" em getFilesDir() em cada etapa (Java e nativo).
+ * Se na proxima abertura a ultima etapa nao for "native:running"/"native:exit_ok",
+ * mostra um relatorio no ecra (etapa + logcat da propria app) com botao Copiar.
  */
 public class MicrocosmActivity extends Activity {
 
@@ -66,13 +78,129 @@ public class MicrocosmActivity extends Activity {
             View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
 
         showLoadingScreen();
-        executor.execute(this::checkAndDownloadContentPack);
+        executor.execute(() -> {
+            String report = buildCrashReportIfAny();
+            if (report != null) {
+                mainHandler.post(() -> showCrashReport(report));
+            } else {
+                checkAndDownloadContentPack();
+            }
+        });
     }
 
     @Override
     protected void onDestroy() {
         super.onDestroy();
         executor.shutdown();
+    }
+
+    // ── Diagnostico ───────────────────────────────────────────────────────────
+    private File stageFile() { return new File(getFilesDir(), "stage.txt"); }
+
+    private void writeStage(String s) {
+        try (java.io.FileWriter fw = new java.io.FileWriter(stageFile(), false)) {
+            fw.write(s);
+        } catch (Exception e) {
+            Log.e(TAG, "writeStage: " + e);
+        }
+    }
+
+    private String readStage() {
+        File f = stageFile();
+        if (!f.exists()) return "";
+        try (BufferedReader r = new BufferedReader(new java.io.FileReader(f))) {
+            String l = r.readLine();
+            return l == null ? "" : l.trim();
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    private String dumpLogcat() {
+        List<String> keep = new ArrayList<>();
+        try {
+            Process p = Runtime.getRuntime().exec(new String[]{"logcat", "-d", "-t", "1500"});
+            try (BufferedReader r = new BufferedReader(new InputStreamReader(p.getInputStream()))) {
+                String line;
+                while ((line = r.readLine()) != null) {
+                    String l = line.toLowerCase();
+                    if (l.contains("openmicrocosm") || l.contains("androidruntime")
+                        || l.contains("fatal") || l.contains("libc") || l.contains("linker")
+                        || l.contains("dlopen") || l.contains("unsatisfied")
+                        || l.contains("nativeactivity") || l.contains("raylib")
+                        || l.contains("egl") || l.contains("signal") || l.contains("abort")) {
+                        keep.add(line);
+                    }
+                }
+            }
+            p.destroy();
+        } catch (Throwable t) {
+            keep.add("(falha a ler logcat: " + t + ")");
+        }
+        int from = Math.max(0, keep.size() - 120);
+        StringBuilder sb = new StringBuilder();
+        for (int i = from; i < keep.size(); i++) sb.append(keep.get(i)).append('\n');
+        return sb.toString();
+    }
+
+    /** Devolve um relatorio se a execucao anterior nao terminou bem, senao null. */
+    private String buildCrashReportIfAny() {
+        String stage = readStage();
+        if (stage.isEmpty() || stage.equals("native:running") || stage.equals("native:exit_ok")) {
+            return null;
+        }
+        String log = dumpLogcat();
+        String report = "ULTIMA ETAPA ANTES DE FECHAR: " + stage + "\n"
+                      + "(java:loadlib = falhou a carregar a .so | java:startactivity = falhou ao lancar | "
+                      + "native:main = morreu a seguir ao main() | native:paths_ok = morreu em InitWindow)\n\n"
+                      + "--- LOGCAT (filtrado) ---\n" + log;
+        if (report.length() > 12000) report = report.substring(report.length() - 12000);
+        return report;
+    }
+
+    private void showCrashReport(final String report) {
+        ScrollView sv = new ScrollView(this);
+        sv.setBackgroundColor(0xFF0D131E);
+
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(24, 48, 24, 24);
+
+        TextView title = new TextView(this);
+        title.setText("A app fechou na execucao anterior");
+        title.setTextColor(0xFFEBF5F8);
+        title.setTextSize(18);
+        box.addView(title);
+
+        TextView body = new TextView(this);
+        body.setText(report);
+        body.setTextColor(0xFF9FB4BC);
+        body.setTextSize(11);
+        body.setTypeface(android.graphics.Typeface.MONOSPACE);
+        body.setTextIsSelectable(true);
+        body.setPadding(0, 24, 0, 24);
+        box.addView(body);
+
+        Button copy = new Button(this);
+        copy.setText("Copiar relatorio");
+        copy.setOnClickListener(v -> {
+            ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+            cm.setPrimaryClip(ClipData.newPlainText("crash", report));
+            copy.setText("Copiado!");
+        });
+        box.addView(copy);
+
+        Button retry = new Button(this);
+        retry.setText("Tentar de novo");
+        retry.setOnClickListener(v -> {
+            writeStage("");
+            showLoadingScreen();
+            executor.execute(this::checkAndDownloadContentPack);
+        });
+        box.addView(retry);
+
+        sv.addView(box);
+        setContentView(sv);
     }
 
     // ── Ecra de loading ───────────────────────────────────────────────────────
@@ -238,11 +366,7 @@ public class MicrocosmActivity extends Activity {
             Log.i(TAG, "fonts existe: "   + new File(dataDir, "assets/fonts").exists());
             Log.i(TAG, "content existe: " + new File(dataDir, "assets/content").exists());
 
-            // Passa dataDir como variavel de ambiente via Intent
-            // A NativeActivity standard nao tem um onCreate Java para interceptar,
-            // mas o android_main.cpp le MICROCOSM_DATA_DIR via getenv() depois de setenv()
-            // ser chamado no JNI — aqui usamos um approach diferente:
-            // escrevemos o dataDir num ficheiro de configuracao que o main() le.
+            // Escreve o dataDir num ficheiro de configuracao que o main() nativo le.
             try {
                 File configFile = new File(dataDir, "microcosm_data_dir.txt");
                 try (java.io.FileWriter fw = new java.io.FileWriter(configFile)) {
@@ -253,7 +377,19 @@ public class MicrocosmActivity extends Activity {
                 Log.e(TAG, "Erro ao escrever config: " + e.getMessage());
             }
 
-            // Lanca a android.app.NativeActivity padrao — o raylib gere-a internamente
+            // Pre-carrega a .so aqui para apanhar UnsatisfiedLinkError e mostrar a causa.
+            writeStage("java:loadlib");
+            try {
+                System.loadLibrary("microcosm_android");
+            } catch (Throwable t) {
+                Log.e(TAG, "loadLibrary falhou", t);
+                writeStage("java:loadlib_FAILED");
+                showCrashReport("FALHA A CARREGAR libmicrocosm_android.so:\n\n"
+                                + android.util.Log.getStackTraceString(t));
+                return;
+            }
+
+            writeStage("java:startactivity");
             Intent intent = new Intent(this, android.app.NativeActivity.class);
             startActivity(intent);
             finish();
