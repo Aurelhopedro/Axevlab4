@@ -29,15 +29,18 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
 /**
- * Activity de arranque: faz o download do content pack (primeira vez)
- * e depois lanca a NativeRaylibActivity onde o raylib/main() corre.
+ * Activity de arranque: faz o download do content pack e dos shaders/fonts/lang
+ * (primeira vez) e depois lanca a NativeRaylibActivity onde o raylib/main() corre.
  */
 public class MicrocosmActivity extends Activity {
 
     private static final String TAG = "OpenMicrocosm";
 
-    private static final String CONTENT_PACK_URL =
-        "https://github.com/Aurelhopedro/Axevlab4/releases/latest/download/content-base.zip";
+    private static final String BASE_URL =
+        "https://github.com/Aurelhopedro/Axevlab4/releases/latest/download/";
+
+    private static final String CONTENT_PACK_URL   = BASE_URL + "content-base.zip";
+    private static final String SHADERS_URL         = BASE_URL + "shaders-fonts-lang.zip";
 
     private static final int    CONTENT_PACK_VERSION = 1;
     private static final String PREFS_NAME           = "microcosm_prefs";
@@ -116,30 +119,54 @@ public class MicrocosmActivity extends Activity {
         SharedPreferences prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         int installedVersion = prefs.getInt(PREF_PACK_VERSION, 0);
         String dataDir = getFilesDir().getAbsolutePath();
-        File contentDir = new File(dataDir, "assets/content/base");
 
-        if (installedVersion >= CONTENT_PACK_VERSION && contentDir.exists()) {
-            Log.i(TAG, "Content pack v" + installedVersion + " ja instalado.");
+        // Verificar se todos os assets estao presentes
+        File contentDir = new File(dataDir, "assets/content/base");
+        File shadersDir = new File(dataDir, "assets/shaders");
+        File fontsDir   = new File(dataDir, "assets/fonts");
+
+        boolean assetsOk = installedVersion >= CONTENT_PACK_VERSION
+                        && contentDir.exists()
+                        && shadersDir.exists()
+                        && fontsDir.exists();
+
+        if (assetsOk) {
+            Log.i(TAG, "Todos os assets v" + installedVersion + " ja instalados.");
             launchEngine(dataDir);
             return;
         }
 
-        setLoadingMessage("A descarregar conteudo\u2026 (primeira vez, ~5 MB)");
         try {
-            File zipFile = new File(getCacheDir(), "content-base.zip");
-            downloadFile(CONTENT_PACK_URL, zipFile);
+            // 1. content-base.zip → assets/content/
+            if (!contentDir.exists() || installedVersion < CONTENT_PACK_VERSION) {
+                setLoadingMessage("A descarregar conteudo\u2026 (~200 KB)");
+                File zipFile = new File(getCacheDir(), "content-base.zip");
+                downloadFile(CONTENT_PACK_URL, zipFile);
+                setLoadingMessage("A extrair conteudo\u2026");
+                extractZip(zipFile, new File(dataDir, "assets"));
+                //noinspection ResultOfMethodCallIgnored
+                zipFile.delete();
+                Log.i(TAG, "content-base.zip instalado.");
+            }
 
-            setLoadingMessage("A extrair ficheiros\u2026");
-            extractZip(zipFile, new File(dataDir, "assets"));
-            //noinspection ResultOfMethodCallIgnored
-            zipFile.delete();
+            // 2. shaders-fonts-lang.zip → assets/
+            if (!shadersDir.exists() || !fontsDir.exists()) {
+                setLoadingMessage("A descarregar shaders e fontes\u2026");
+                File zipFile = new File(getCacheDir(), "shaders-fonts-lang.zip");
+                downloadFile(SHADERS_URL, zipFile);
+                setLoadingMessage("A extrair shaders e fontes\u2026");
+                extractZip(zipFile, new File(dataDir, "assets"));
+                //noinspection ResultOfMethodCallIgnored
+                zipFile.delete();
+                Log.i(TAG, "shaders-fonts-lang.zip instalado.");
+            }
 
             prefs.edit().putInt(PREF_PACK_VERSION, CONTENT_PACK_VERSION).apply();
-            Log.i(TAG, "Content pack instalado com sucesso.");
+            Log.i(TAG, "Todos os assets instalados com sucesso.");
             launchEngine(dataDir);
 
         } catch (Exception e) {
-            Log.e(TAG, "Falha no download do content pack", e);
+            Log.e(TAG, "Falha no download dos assets", e);
             mainHandler.post(() -> showDownloadError(e.getMessage()));
         }
     }
@@ -195,8 +222,8 @@ public class MicrocosmActivity extends Activity {
     private void showDownloadError(String msg) {
         new AlertDialog.Builder(this)
             .setTitle("Sem conteudo")
-            .setMessage("Nao foi possivel descarregar o conteudo do laboratorio.\n\n"
-                        + CONTENT_PACK_URL + "\n\nVerifica a ligacao a internet e tenta de novo.")
+            .setMessage("Nao foi possivel descarregar os assets do laboratorio.\n\n"
+                        + msg + "\n\nVerifica a ligacao a internet e tenta de novo.")
             .setPositiveButton("Tentar de novo",
                 (d, w) -> executor.execute(this::checkAndDownloadContentPack))
             .setNegativeButton("Sair", (d, w) -> finish())
@@ -208,9 +235,6 @@ public class MicrocosmActivity extends Activity {
     private void launchEngine(String dataDir) {
         mainHandler.post(() -> {
             setLoadingMessage("A carregar motor\u2026");
-
-            // Passa o dataDir via Intent extra — lido pela NativeRaylibActivity
-            // que o define como variavel de ambiente antes do main() correr.
             Intent intent = new Intent(this, NativeRaylibActivity.class);
             intent.putExtra("MICROCOSM_DATA_DIR", dataDir);
             startActivity(intent);
