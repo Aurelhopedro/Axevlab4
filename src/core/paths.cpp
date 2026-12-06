@@ -20,19 +20,19 @@ namespace fs = std::filesystem;
 
 // ── Android: dataDir definido em runtime pela MicrocosmActivity ──────────────
 #if defined(BIO_ANDROID)
-static std::string g_android_asset_root;   // preenchido por bio::paths::set_data_root()
+static std::string g_android_asset_root;
 
-namespace bio::paths {
+namespace bio { namespace paths {
 void set_data_root(const std::string& path) {
     g_android_asset_root = path;
 }
-}
+} }
 #endif
 
 // ── executableDir ─────────────────────────────────────────────────────────────
 std::string executableDir() {
 #if defined(BIO_ANDROID)
-    return "";   // não aplicável em Android; usamos g_android_asset_root
+    return "";
 #endif
     std::error_code ec;
 #if defined(_WIN32)
@@ -56,11 +56,8 @@ std::string executableDir() {
 // ── assetPath ─────────────────────────────────────────────────────────────────
 std::string assetPath(const std::string& relative) {
 #if defined(BIO_ANDROID)
-    // Em Android: assets descarregados ficam em g_android_asset_root/
-    // (preenchido por bio::paths::set_data_root antes de InitWindow)
     if (!g_android_asset_root.empty())
         return (fs::path(g_android_asset_root) / relative).string();
-    // Fallback de segurança — nunca devia chegar aqui
     return relative;
 #endif
 
@@ -81,8 +78,6 @@ std::string assetPath(const std::string& relative) {
 // ── userDataDir ───────────────────────────────────────────────────────────────
 std::string userDataDir() {
 #if defined(BIO_ANDROID)
-    // Em Android, userDataDir == dataDir do processo (getFilesDir())
-    // que é o pai de g_android_asset_root (…/files/assets → …/files)
     if (!g_android_asset_root.empty()) {
         fs::path p(g_android_asset_root);
         return p.parent_path().string();
@@ -105,8 +100,6 @@ std::string userDataDir() {
 #endif
     if (base.empty())
         base = ".";
-    // El proyecto se llamaba BioGame: la carpeta vieja se renombra la primera vez (placas, escenas,
-    // paquetes y opciones siguen ahí).
     const fs::path dir = base / "openmicrocosm";
     std::error_code ec;
     if (const fs::path old = base / "biogame"; !fs::exists(dir, ec) && fs::is_directory(old, ec))
