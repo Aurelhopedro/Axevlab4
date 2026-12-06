@@ -18,7 +18,22 @@
 
 namespace fs = std::filesystem;
 
+// ── Android: dataDir definido em runtime pela MicrocosmActivity ──────────────
+#if defined(BIO_ANDROID)
+static std::string g_android_asset_root;   // preenchido por bio::paths::set_data_root()
+
+namespace bio::paths {
+void set_data_root(const std::string& path) {
+    g_android_asset_root = path;
+}
+}
+#endif
+
+// ── executableDir ─────────────────────────────────────────────────────────────
 std::string executableDir() {
+#if defined(BIO_ANDROID)
+    return "";   // não aplicável em Android; usamos g_android_asset_root
+#endif
     std::error_code ec;
 #if defined(_WIN32)
     wchar_t buf[MAX_PATH];
@@ -38,7 +53,17 @@ std::string executableDir() {
 #endif
 }
 
+// ── assetPath ─────────────────────────────────────────────────────────────────
 std::string assetPath(const std::string& relative) {
+#if defined(BIO_ANDROID)
+    // Em Android: assets descarregados ficam em g_android_asset_root/
+    // (preenchido por bio::paths::set_data_root antes de InitWindow)
+    if (!g_android_asset_root.empty())
+        return (fs::path(g_android_asset_root) / relative).string();
+    // Fallback de segurança — nunca devia chegar aqui
+    return relative;
+#endif
+
     static const fs::path base = [] {
         std::error_code ec;
         const std::string dir = executableDir();
@@ -53,7 +78,18 @@ std::string assetPath(const std::string& relative) {
     return (base / relative).string();
 }
 
+// ── userDataDir ───────────────────────────────────────────────────────────────
 std::string userDataDir() {
+#if defined(BIO_ANDROID)
+    // Em Android, userDataDir == dataDir do processo (getFilesDir())
+    // que é o pai de g_android_asset_root (…/files/assets → …/files)
+    if (!g_android_asset_root.empty()) {
+        fs::path p(g_android_asset_root);
+        return p.parent_path().string();
+    }
+    return "/data/data/com.axevdigital.openmicrocosm/files";
+#endif
+
     fs::path base;
 #if defined(_WIN32)
     if (const char* appdata = std::getenv("APPDATA"); appdata && *appdata)
@@ -78,6 +114,7 @@ std::string userDataDir() {
     return dir.string();
 }
 
+// ── userDataSubdir ────────────────────────────────────────────────────────────
 std::string userDataSubdir(const char* name, const char* legacyName) {
     const fs::path dir = fs::path(userDataDir()) / name;
     if (legacyName) {
