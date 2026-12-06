@@ -34,12 +34,12 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Setup Android SDK (manual)
+      - name: Setup Android SDK
         run: |
           echo "ANDROID_HOME=$ANDROID_SDK_ROOT" >> $GITHUB_ENV
           yes | $ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager --licenses || true
 
-      - name: Install NDK 26
+      - name: Install NDK 26 and CMake
         run: |
           $ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager \
             "ndk;26.3.11579264" \
@@ -55,7 +55,12 @@ jobs:
           curl -fsSL \
             "https://raw.githubusercontent.com/gradle/gradle/v8.6.0/gradle/wrapper/gradle-wrapper.jar" \
             -o android/gradle/wrapper/gradle-wrapper.jar
-          echo "gradle-wrapper.jar descarregado."
+
+      - name: Set Gradle JVM memory
+        run: |
+          # Aumentar memória do Gradle e do Kotlin daemon
+          echo "org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=512m" >> android/gradle.properties
+          echo "android.useAndroidX=true" >> android/gradle.properties
 
       - name: Cache Gradle
         uses: actions/cache@v4
@@ -66,14 +71,30 @@ jobs:
           key: gradle-${{ hashFiles('android/**/*.gradle*', 'android/gradle.properties') }}
           restore-keys: gradle-
 
-      - name: Cache CMake / FetchContent
+      - name: Cache FetchContent dependencies
         uses: actions/cache@v4
         with:
           path: |
             android/app/.cxx
-            build/android-arm64/_deps
-          key: cmake-android-${{ hashFiles('CMakeLists.txt', 'CMakePresets.json') }}-${{ env.ANDROID_NDK }}
-          restore-keys: cmake-android-
+            ~/.cmake/packages
+            /tmp/cmake-fetchcontent
+          key: fetchcontent-${{ hashFiles('CMakeLists.txt') }}
+          restore-keys: fetchcontent-
+
+      - name: Pre-download FetchContent dependencies
+        run: |
+          # Descarregar dependências C++ antes do Gradle para evitar timeout
+          mkdir -p /tmp/cmake-fetchcontent
+          CMAKE_BIN=$ANDROID_SDK_ROOT/cmake/3.22.1/bin/cmake
+          $CMAKE_BIN -S . -B /tmp/cmake-fetchcontent \
+            -DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK/build/cmake/android.toolchain.cmake \
+            -DANDROID_ABI=arm64-v8a \
+            -DANDROID_PLATFORM=android-26 \
+            -DBIO_ANDROID=ON \
+            -DBIO_BUILD_TESTS=OFF \
+            -DBIO_NATIVE=OFF \
+            -DFETCHCONTENT_BASE_DIR=/tmp/cmake-fetchcontent \
+            --fresh 2>&1 | tail -50
 
       - name: Make Gradle wrapper executable
         run: chmod +x android/gradlew
@@ -82,7 +103,12 @@ jobs:
         working-directory: android
         env:
           ANDROID_NDK: ${{ env.ANDROID_NDK }}
-        run: ./gradlew assembleDebug --no-daemon --stacktrace
+          FETCHCONTENT_BASE_DIR: /tmp/cmake-fetchcontent
+        run: |
+          ./gradlew assembleDebug \
+            --no-daemon \
+            --stacktrace \
+            -Pandroid.ndkPath=$ANDROID_NDK
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
@@ -95,7 +121,12 @@ jobs:
         working-directory: android
         env:
           ANDROID_NDK: ${{ env.ANDROID_NDK }}
-        run: ./gradlew assembleRelease --no-daemon --stacktrace
+          FETCHCONTENT_BASE_DIR: /tmp/cmake-fetchcontent
+        run: |
+          ./gradlew assembleRelease \
+            --no-daemon \
+            --stacktrace \
+            -Pandroid.ndkPath=$ANDROID_NDK
 
       - name: Upload release APK
         uses: actions/upload-artifact@v4
