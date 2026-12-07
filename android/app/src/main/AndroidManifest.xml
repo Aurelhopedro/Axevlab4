@@ -17,7 +17,7 @@
 
         <!--
             MicrocosmActivity e a launcher activity.
-            Faz o download dos assets e depois lanca a NativeActivity do raylib.
+            Faz o download dos assets e depois abre a WebActivity (interface do simulador).
         -->
         <activity
             android:name=".MicrocosmActivity"
@@ -32,9 +32,16 @@
         </activity>
 
         <!--
-            NativeActivity gerida directamente pelo raylib via android_native_app_glue.
-            NAO herda de NativeActivity em Java — e a android.app.NativeActivity padrao
-            que o raylib/android_native_app_glue espera.
+            WebActivity: interface do simulador (WebView com HTML/JS) + motor nativo por JNI.
+            Aceita qualquer orientacao.
+        -->
+        <activity
+            android:name=".WebActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden|keyboard|navigation|screenLayout|uiMode|smallestScreenSize"
+            android:exported="false"/>
+
+        <!--
+            NativeActivity: visualizador de emergencia (raylib), nao usado no fluxo normal.
             O lib_name deve corresponder ao nome da .so: microcosm_android.
         -->
         <activity
