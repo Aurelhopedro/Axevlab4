@@ -1,0 +1,83 @@
+Biomasa	Biomassa
+Biopelicula	Biopelícula
+Biopelícula	Biopelícula
+Busca	Procura
+Cadenas de celulas fotosinteticas; cada ~10 una se vuelve heterocisto y fija el nitrogeno del aire. Al morir liberan microcistina.	Cadeias de células fotossintéticas; cada ~10 uma torna-se heterocisto e fixa o nitrogénio do ar. Ao morrer libertam microcistina.
+Campana sobre un tallo con un resorte (espasmonema): se contrae en milisegundos ante cualquier susto.	Sino sobre um pedúnculo com uma mola (espasmonema): contrai-se em milissegundos perante qualquer susto.
+Carbono - trazador del flujo	Carbono - marcador do fluxo
+Cazador en barril: dispara su probosis contra un paramecio y lo traga entero. Con hambre se enquista.	Caçador em barril: dispara a sua probóscide contra um paramécio e engole-o inteiro. Com fome, enquista-se.
+Cebo de almidon	Isco de amido
+Celula	Célula
+Celula de un organismo pluricelular	Célula de um organismo pluricelular
+Celula humana en cultivo	Célula humana em cultura
+Celula que se arrastra	Célula que rasteja
+Celulas	Células
+Cianobacteria filamentosa	Cianobactéria filamentosa
+Cianobacterias	Cianobactérias
+Cianobacterias filamentosas	Cianobactérias filamentosas
+Ciliado aplanado que 'camina' sobre cirros (haces de cilios) con paradas bruscas.	Ciliado achatado que 'caminha' sobre cirros (feixes de cílios) com paragens bruscas.
+Ciliado arrinonado de ~55 um que come bacterias. Abunda en infusiones de hojas y es la presa de Didinium en los microcosmos de laboratorio.	Ciliado em forma de rim de ~55 um que come bactérias. Abunda em infusões de folhas e é a presa de Didinium nos microcosmos de laboratório.
+Ciliado arrinonado de ~70 um, el de las infusiones de heno y del musgo. Cuando el agua se seca se enquista, y al mojarse sale del quiste en minutos.	Ciliado em forma de rim de ~70 um, o das infusões de feno e do musgo. Quando a água seca, enquista-se, e ao molhar-se sai do quisto em minutos.
+Ciliado chato de ~45 um que se desliza sobre el vidrio y raspa diatomeas y bacterias con una canasta de varillas.	Ciliado achatado de ~45 um que desliza sobre o vidro e raspa diatomáceas e bactérias com um cesto de varetas.
+Ciliado chato en forma de lanza (~75 um) con una boca en hendidura armada de extrusomas. Caza otros ciliados, sobre todo Euplotes.	Ciliado achatado em forma de lança (~75 um) com uma boca em fenda armada de extrussomas. Caça outros ciliados, sobretudo Euplotes.
+Ciliado chico (~50 um) en forma de pera que filtra bacterias con una boca de membranelas. Es el ciliado de laboratorio por excelencia y presa de amebas y suctorios.	Ciliado pequeno (~50 um) em forma de pera que filtra bactérias com uma boca de membranelas. É o ciliado de laboratório por excelência e presa de amebas e suctórios.
+Ciliado de ~200 um que come bacterias por un surco oral. Retrocede al chocar (reaccion de evitacion) y se junta donde hay CO2.	Ciliado de ~200 um que come bactérias por um sulco oral. Recua ao chocar (reação de evitação) e junta-se onde há CO2.
+Ciliado de ~50 um en forma de barril, acorazado con placas de carbonato de calcio. Come algas y flagelados, y en grupo despedaza celulas heridas.	Ciliado de ~50 um em forma de barril, encouraçado com placas de carbonato de cálcio. Come algas e flagelados e, em grupo, despedaça células feridas.
+Ciliado en forma de copa (~100 um) sobre un tallo rigido y ramificado; las colonias llegan a varios milimetros. Filtra bacterias con la corona del peristoma.	Ciliado em forma de taça (~100 um) sobre um pedúnculo rígido e ramificado; as colónias chegam a vários milímetros. Filtra bactérias com a coroa do peristoma.
+Ciliado globoso de ~30 um con una corona de membranelas y cerdas largas con las que da saltos subitos. Come bacterias y algas chicas.	Ciliado globoso de ~30 um com uma coroa de membranelas e cerdas longas com que dá saltos súbitos. Come bactérias e algas pequenas.
+Ciliado grande (~250 um) y ovalado que traga diatomeas y algas enteras: suele verse lleno de vacuolas pardas y verdes.	Ciliado grande (~250 um) e oval que engole diatomáceas e algas inteiras: costuma ver-se cheio de vacúolos castanhos e verdes.
+Ciliado hipotrico grande (~300 um), rigido y chato, que camina y salta sobre el vidrio con sus cirros. Come algas, flagelados y diatomeas.	Ciliado hipotríquio grande (~300 um), rígido e achatado, que caminha e salta sobre o vidro com os seus cirros. Come algas, flagelados e diatomáceas.
+Ciliado rosado de ~230 um. Su pigmento, la blefarismina, lo hace huir de la luz fuerte. Come bacterias, flagelados y ciliados chicos.	Ciliado rosado de ~230 um. O seu pigmento, a blefarismina, faz com que fuja da luz forte. Come bactérias, flagelados e ciliados pequenos.
+Citocinesis	Citocinese
+Colonia esferica de 16 celulas verdes apretadas, cada una con dos flagelos hacia afuera. Rueda nadando hacia la luz.	Colónia esférica de 16 células verdes apertadas, cada uma com dois flagelos para fora. Rola a nadar em direção à luz.
+Colonia plana en estrella de 16 celulas con cuernos; cada ciclo libera una colonia hija.	Colónia plana em estrela de 16 células com cornos; cada ciclo liberta uma colónia filha.
+Comio	Comeu
+Comportamiento	Comportamento
+Comunidad de bacterias adheridas a una superficie, envueltas en una matriz que fabrican ellas mismas. Adheridas no nadan y los filtradores no las alcanzan; las amebas, que se arrastran por la superficie, sí.	Comunidade de bactérias aderidas a uma superfície, envolvidas numa matriz que elas próprias fabricam. Aderidas não nadam e os filtradores não as alcançam; as amebas, que rastejam pela superfície, sim.
+Con hambre o sequia el plasmodio se contrae en una masa dura y seca que puede vivir anios; con humedad y comida despierta y vuelve a explorar.	Com fome ou seca, o plasmódio contrai-se numa massa dura e seca que pode viver anos; com humidade e comida acorda e volta a explorar.
+Conjugación	Conjugação
+Copo	Floco
+Copo de avena	Floco de aveia
+Crecimiento	Crescimento
+Cuerpo	Corpo
+Célula de algunas cianobacterias filamentosas especializada en fijar N₂ del aire. Su nitrogenasa se inactiva con el O₂: el heterocisto tiene pared gruesa y no hace la parte de la fotosíntesis que libera oxígeno.	Célula de algumas cianobactérias filamentosas especializada em fixar N₂ do ar. A sua nitrogenase inativa-se com o O₂: o heterocisto tem parede grossa e não faz a parte da fotossíntese que liberta oxigénio.
+Células	Células
+Defensa	Defesa
+Descomposicion	Decomposição
+Deslizamiento	Deslizamento
+Desmidia de ~85 um hecha de dos mitades simetricas unidas por un istmo. Al dividirse, cada hija se queda con una mitad y fabrica la otra.	Desmídia de ~85 um feita de duas metades simétricas unidas por um istmo. Ao dividir-se, cada filha fica com uma metade e fabrica a outra.
+Desmidia grande (~0,3 mm) en forma de estrella plana con lobulos recortados, de los pantanos acidos. Una de las celulas mas bellas del microscopio.	Desmídia grande (~0,3 mm) em forma de estrela plana com lóbulos recortados, dos pântanos ácidos. Uma das células mais belas do microscópio.
+Desmidia planctonica que, vista desde un polo, es una estrella de tres brazos largos (~95 um de punta a punta). Los brazos la frenan al hundirse en el agua.	Desmídia planctónica que, vista de um polo, é uma estrela de três braços longos (~95 um de ponta a ponta). Os braços travam-na ao afundar-se na água.
+Desmidia verde en media luna de ~0,3 mm con dos cloroplastos y una vacuola con cristales que bailan en cada punta. Avanza muy despacio soltando mucilago.	Desmídia verde em meia-lua de ~0,3 mm com dois cloroplastos e um vacúolo com cristais que dançam em cada ponta. Avança muito devagar soltando mucilagem.
+Despierta	Acorda
+Diatomea diminuta (~5 um) que domina el hielo marino polar: crece en los canales de salmuera a menos de cero grados.	Diatomácea minúscula (~5 um) que domina o gelo marinho polar: cresce nos canais de salmoura a menos de zero graus.
+Diatomea en aguja que en la naturaleza forma estrellas de 8 celulas. Muy eficiente con poco fosforo (Tilman 1977).	Diatomácea em agulha que na natureza forma estrelas de 8 células. Muito eficiente com pouco fósforo (Tilman 1977).
+Diatomea en disco, planctonica. Muy eficiente con poca silice: gana a Asterionella cuando la silice limita (Tilman 1977).	Diatomácea em disco, planctónica. Muito eficiente com pouca sílica: vence Asterionella quando a sílica limita (Tilman 1977).
+Diatomea en forma de maza (~45 um) que vive fija en la punta de un tallo de mucilago, sobre plantas acuaticas.	Diatomácea em forma de maça (~45 um) que vive fixa na ponta de um pedúnculo de mucilagem, sobre plantas aquáticas.
+Diatomea en una cajita de silice que se desliza por una ranura (rafe). Cada division achica a una hija. Necesita silice disuelta para cada valva nueva y vitamina B12 de las bacterias.	Diatomácea numa caixinha de sílica que desliza por uma ranhura (rafe). Cada divisão encolhe uma filha. Precisa de sílica dissolvida para cada valva nova e de vitamina B12 das bactérias.
+Diatomea grande (~120 um) en forma de baston con la frustula estriada y un rafe en el medio por el que secreta mucilago para deslizarse.	Diatomácea grande (~120 um) em forma de bastão com a frústula estriada e um rafe no meio por onde secreta mucilagem para deslizar.
+Diatomea marina diminuta (~5 um) en forma de caja redonda. Fue la primera diatomea con el genoma secuenciado.	Diatomácea marinha minúscula (~5 um) em forma de caixa redonda. Foi a primeira diatomácea com o genoma sequenciado.
+Diatomea marina fusiforme de ~30 um, el organismo modelo de las diatomeas: su genoma fue de los primeros secuenciados.	Diatomácea marinha fusiforme de ~30 um, o organismo modelo das diatomáceas: o seu genoma foi dos primeiros sequenciados.
+Difusion	Difusão
+Dinoflagelado de ~200 um con una armadura de placas de celulosa y cuernos largos. Nada girando con un flagelo en un surco que le rodea la cintura.	Dinoflagelado de ~200 um com uma armadura de placas de celulose e cornos longos. Nada a girar com um flagelo num sulco que lhe rodeia a cintura.
+Dinoflagelado diminuto (~12 um) del hielo marino polar. Nada con dos flagelos en los canales de salmuera y forma quistes cuando el hielo se cierra.	Dinoflagelado minúsculo (~12 um) do gelo marinho polar. Nada com dois flagelos nos canais de salmoura e forma quistos quando o gelo se fecha.
+Edad	Idade
+El Bdellovibrio entro a una presa o murio de hambre	O Bdellovibrio entrou numa presa ou morreu de fome
+El alimento clasico de los experimentos con Physarum: libera azucares al agua y el plasmodio lo envuelve y lo digiere.	O alimento clássico das experiências com Physarum: liberta açúcares na água e o plasmódio envolve-o e digere-o.
+El copo se acabo	O floco acabou
+El esclerocio desperto	O esclerócio acordou
+El esporangio germino	O esporângio germinou
+El filamento se fragmento o murio	O filamento fragmentou-se ou morreu
+El globulo blanco mas grande (~15 um): nucleo en forma de rinon y citoplasma gris azulado con vacuolas. En los tejidos se vuelve macrofago.	O maior glóbulo branco (~15 um): núcleo em forma de rim e citoplasma cinzento-azulado com vacúolos. Nos tecidos torna-se macrófago.
+El grano se borro	O grão foi apagado
+El micelio murio de hambre	O micélio morreu de fome
+El plasmodio se endurecio en esclerocio o murio	O plasmódio endureceu em esclerócio ou morreu
+Esclerocio	Esclerócio
+Esclerocio de Physarum	Esclerócio de Physarum
+Esfera de mucilago con 32 celulas verdes separadas en la superficie, un paso entre Pandorina y Volvox.	Esfera de mucilagem com 32 células verdes separadas na superfície, um passo entre Pandorina e Volvox.
+Esporangio	Esporângio
+Esporangio de resistencia	Esporângio de resistência
+Estructuras	Estruturas
+Euglenoide incoloro de ~50 um que avanza deslizandose con un flagelo grueso y traga presas enteras, como Euglena y levaduras, con dos varillas de su aparato de ingestion.	Euglenoide incolor de ~50 um que avança deslizando com um flagelo grosso e engole presas inteiras, como Euglena e leveduras, com duas varetas do seu aparelho de ingestão.
+Euglenoide verde encerrado en una lorica parda de ~30 um, endurecida con hierro y manganeso, por la que asoma un flagelo.	Euglenoide verde encerrado numa lórica castanha de ~30 um, endurecida com ferro e manganês, por onde espreita um flagelo.
+Euglenoide verde, rigido y chato como una hoja, con una espina en la cola y dos granos grandes de paramilon. Nada hacia la luz con un flagelo.	Euglenoide verde, rígido e achatado como uma folha, com um espinho na cauda e dois grãos grandes de paramilo. Nada em direção à luz com um flagelo.
