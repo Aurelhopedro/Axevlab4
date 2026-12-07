@@ -38,7 +38,7 @@ import java.util.zip.ZipInputStream;
 
 /**
  * Activity de arranque: faz o download do content pack e dos shaders/fonts/lang
- * (primeira vez) e depois lanca a android.app.NativeActivity onde o raylib corre.
+ * (primeira vez) e depois abre a WebActivity (interface do simulador + motor nativo).
  *
  * DIAGNOSTICO: escreve "stage.txt" em getFilesDir() em cada etapa (Java e nativo).
  * Se na proxima abertura a ultima etapa nao for "native:running"/"native:exit_ok",
@@ -128,7 +128,8 @@ public class MicrocosmActivity extends Activity {
                         || l.contains("fatal") || l.contains("libc") || l.contains("linker")
                         || l.contains("dlopen") || l.contains("unsatisfied")
                         || l.contains("nativeactivity") || l.contains("raylib")
-                        || l.contains("egl") || l.contains("signal") || l.contains("abort")) {
+                        || l.contains("egl") || l.contains("signal") || l.contains("abort")
+                        || l.contains("chromium") || l.contains("webview") || l.contains("jni")) {
                         keep.add(line);
                     }
                 }
@@ -151,8 +152,8 @@ public class MicrocosmActivity extends Activity {
         }
         String log = dumpLogcat();
         String report = "ULTIMA ETAPA ANTES DE FECHAR: " + stage + "\n"
-                      + "(java:loadlib = falhou a carregar a .so | java:startactivity = falhou ao lancar | "
-                      + "native:main = morreu a seguir ao main() | native:paths_ok = morreu em InitWindow)\n\n"
+                      + "(java:loadlib = falhou a carregar a .so | java:startactivity = falhou ao abrir a interface | "
+                      + "native:world_creating = fechou enquanto criava a placa | native:main = visualizador de emergencia)\n\n"
                       + "--- LOGCAT (filtrado) ---\n" + log;
         if (report.length() > 12000) report = report.substring(report.length() - 12000);
         return report;
@@ -287,7 +288,7 @@ public class MicrocosmActivity extends Activity {
             }
 
             prefs.edit().putInt(PREF_PACK_VERSION, CONTENT_PACK_VERSION).apply();
-            Log.i(TAG, "Todos os assets instalados. A lancar NativeActivity...");
+            Log.i(TAG, "Todos os assets instalados. A abrir o simulador...");
             launchEngine(dataDir);
 
         } catch (Exception e) {
@@ -356,7 +357,7 @@ public class MicrocosmActivity extends Activity {
             .show();
     }
 
-    // ── Lancar NativeActivity do raylib ───────────────────────────────────────
+    // ── Abrir o simulador (WebActivity) ───────────────────────────────────────
     private void launchEngine(String dataDir) {
         mainHandler.post(() -> {
             setLoadingMessage("A carregar motor\u2026");
@@ -366,13 +367,12 @@ public class MicrocosmActivity extends Activity {
             Log.i(TAG, "fonts existe: "   + new File(dataDir, "assets/fonts").exists());
             Log.i(TAG, "content existe: " + new File(dataDir, "assets/content").exists());
 
-            // Escreve o dataDir num ficheiro de configuracao que o main() nativo le.
+            // Mantido por compatibilidade com o visualizador de emergencia (NativeActivity).
             try {
                 File configFile = new File(dataDir, "microcosm_data_dir.txt");
                 try (java.io.FileWriter fw = new java.io.FileWriter(configFile)) {
                     fw.write(dataDir);
                 }
-                Log.i(TAG, "Config escrita: " + configFile.getAbsolutePath());
             } catch (Exception e) {
                 Log.e(TAG, "Erro ao escrever config: " + e.getMessage());
             }
@@ -390,7 +390,7 @@ public class MicrocosmActivity extends Activity {
             }
 
             writeStage("java:startactivity");
-            Intent intent = new Intent(this, android.app.NativeActivity.class);
+            Intent intent = new Intent(this, WebActivity.class);
             startActivity(intent);
             finish();
         });
