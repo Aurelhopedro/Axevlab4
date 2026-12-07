@@ -12,6 +12,8 @@
 // Formato do frame (floats):
 //   [0]=versao(1) [1]=seq [2]=simTime [3]=celulas [4]=largura [5]=altura [6]=raioPlaca
 //   [7]=msPorPasso [8]=pausado [9]=nCorpos, depois por corpo: r,g,b,cx,cy,n, n*(x,y)
+//
+// Os nomes locais levam prefixo "mc" / "Mc" para nao colidirem com simbolos do biosim.
 
 // NOTA: os headers do biosim vao ANTES do raylib (o raylib define macros como RED/GREEN/PI).
 #include "core/paths.hpp"
@@ -60,18 +62,18 @@ __attribute__((used))
 static void (*const kKeepNativeActivityOnCreate)(ANativeActivity*, void*, size_t) =
     &ANativeActivity_onCreate;
 
-static const char* kBase = "/data/data/com.axevdigital.openmicrocosm/files";
+static const char* kMcBase = "/data/data/com.axevdigital.openmicrocosm/files";
 
 // Breadcrumb lido pela MicrocosmActivity na proxima abertura (diagnostico de crash).
-static void stage(const char* s) {
-    std::ofstream f(std::string(kBase) + "/stage.txt", std::ios::trunc);
+static void mcStage(const char* s) {
+    std::ofstream f(std::string(kMcBase) + "/stage.txt", std::ios::trunc);
     if (f.is_open()) f << s;
     LOGI("stage: %s", s);
 }
 
 // ── Utilitarios JSON / UTF-8 ──────────────────────────────────────────────────
 // A JNI (com CheckJNI) aborta com UTF-8 invalido: so deixamos passar sequencias de 1-3 bytes validas.
-static std::string sanitizeUtf8(const std::string& s) {
+static std::string mcSanitizeUtf8(const std::string& s) {
     std::string o;
     o.reserve(s.size());
     std::size_t i = 0;
@@ -97,7 +99,7 @@ static std::string sanitizeUtf8(const std::string& s) {
     return o;
 }
 
-static std::string jstr(const std::string& s) {
+static std::string mcStr(const std::string& s) {
     std::string o = "\"";
     for (const char ch : s) {
         const unsigned char c = static_cast<unsigned char>(ch);
@@ -113,17 +115,19 @@ static std::string jstr(const std::string& s) {
     return o;
 }
 
-static std::string num(float v) {
+static std::string mcNum(float v) {
     if (!std::isfinite(v)) v = 0.0f;
     char buf[48];
     std::snprintf(buf, sizeof buf, "%.3f", static_cast<double>(v));
     return buf;
 }
 
-static const char* jbool(bool b) { return b ? "true" : "false"; }
+static const char* mcBool(bool b) { return b ? "true" : "false"; }
+
+static std::string mcErrJson(const std::string& msg) { return "{\"error\":" + mcStr(msg) + "}"; }
 
 // ── Configuracao da placa (mais leve que a do desktop) ────────────────────────
-static WorldConfig mobileConfig() {
+static WorldConfig mcMobileConfig() {
     WorldConfig c;
     c.gridX = 128;
     c.gridY = 128;
@@ -134,14 +138,14 @@ static WorldConfig mobileConfig() {
 }
 
 // ── Estado do motor ───────────────────────────────────────────────────────────
-using Clock = std::chrono::steady_clock;
+using McClock = std::chrono::steady_clock;
 
-struct Cmd {
+struct McCmd {
     std::string text;
     std::promise<std::string> result;
 };
 
-struct Engine {
+struct McEngine {
     std::mutex m;                                   // frame e erro
     std::shared_ptr<const std::vector<float>> frame;
     std::string error;
@@ -149,30 +153,31 @@ struct Engine {
     std::atomic<bool> userPaused{false}, sysPaused{false}, resetReq{false};
     std::thread th;
     std::mutex qm;                                  // fila de comandos
-    std::deque<std::shared_ptr<Cmd>> queue;
+    std::deque<std::shared_ptr<McCmd>> queue;
 };
 
-static Engine& G() {
-    static Engine* e = new Engine; // nunca destruido de proposito (evita problemas no fecho)
+static McEngine& mcG() {
+    static McEngine* e = new McEngine; // nunca destruido de proposito (evita problemas no fecho)
     return *e;
 }
 
-static void setError(const std::string& e) {
-    std::lock_guard<std::mutex> lk(G().m);
-    G().error = e;
+static void mcSetError(const std::string& e) {
+    std::lock_guard<std::mutex> lk(mcG().m);
+    mcG().error = e;
 }
 
-static std::string getError() {
-    std::lock_guard<std::mutex> lk(G().m);
-    return G().error;
+static std::string mcGetError() {
+    std::lock_guard<std::mutex> lk(mcG().m);
+    return mcG().error;
 }
 
-static float dishRadiusOf(const World& w) {
+static float mcDishRadius(const World& w) {
     return 0.5f * std::min(w.width(), w.height()) - w.config().dishMargin;
 }
 
 // ── Empacotar o frame ─────────────────────────────────────────────────────────
-static std::shared_ptr<const std::vector<float>> packFrame(World& world, float stepMs, bool paused, std::uint64_t seq) {
+static std::shared_ptr<const std::vector<float>> mcPackFrame(World& world, float stepMs, bool paused,
+                                                             std::uint64_t seq) {
     auto out = std::make_shared<std::vector<float>>();
     std::vector<float>& v = *out;
     v.reserve(8192);
@@ -182,7 +187,7 @@ static std::shared_ptr<const std::vector<float>> packFrame(World& world, float s
     v.push_back(static_cast<float>(world.cellCount()));
     v.push_back(world.width());
     v.push_back(world.height());
-    v.push_back(dishRadiusOf(world));
+    v.push_back(mcDishRadius(world));
     v.push_back(stepMs);
     v.push_back(paused ? 1.0f : 0.0f);
     v.push_back(0.0f); // nCorpos (preenchido no fim)
@@ -215,27 +220,27 @@ static std::shared_ptr<const std::vector<float>> packFrame(World& world, float s
 }
 
 // ── Ficha de inspeccao e meio em JSON ─────────────────────────────────────────
-static std::string inspectionJson(const Inspection& in) {
+static std::string mcInspectionJson(const Inspection& in) {
     std::string o = "{\"valid\":";
-    o += jbool(in.valid);
+    o += mcBool(in.valid);
     o += ",\"live\":";
-    o += jbool(in.live);
+    o += mcBool(in.live);
     o += ",\"dead\":";
-    o += jbool(in.dead);
-    o += ",\"title\":" + jstr(in.title);
-    o += ",\"subtitle\":" + jstr(in.subtitle);
-    o += ",\"blurb\":" + jstr(in.blurb);
-    o += ",\"headline\":" + jstr(in.headline);
-    o += ",\"at\":[" + num(in.at.x) + "," + num(in.at.y) + "]";
-    o += ",\"radius\":" + num(in.radius);
+    o += mcBool(in.dead);
+    o += ",\"title\":" + mcStr(in.title);
+    o += ",\"subtitle\":" + mcStr(in.subtitle);
+    o += ",\"blurb\":" + mcStr(in.blurb);
+    o += ",\"headline\":" + mcStr(in.headline);
+    o += ",\"at\":[" + mcNum(in.at.x) + "," + mcNum(in.at.y) + "]";
+    o += ",\"radius\":" + mcNum(in.radius);
     o += ",\"sections\":[";
     for (std::size_t i = 0; i < in.sections.size(); ++i) {
         if (i) o += ',';
         const InspectSection& s = in.sections[i];
-        o += "{\"t\":" + jstr(s.title) + ",\"l\":[";
+        o += "{\"t\":" + mcStr(s.title) + ",\"l\":[";
         for (std::size_t k = 0; k < s.lines.size(); ++k) {
             if (k) o += ',';
-            o += "[" + jstr(s.lines[k].label) + "," + jstr(s.lines[k].value) + "]";
+            o += "[" + mcStr(s.lines[k].label) + "," + mcStr(s.lines[k].value) + "]";
         }
         o += "]}";
     }
@@ -243,44 +248,42 @@ static std::string inspectionJson(const Inspection& in) {
     return o;
 }
 
-static std::string mediumJson(const World& w) {
+static std::string mcMediumJson(const World& w) {
     const MediumParams& m = w.medium();
     std::string o = "{";
-    o += "\"temperature\":" + num(m.temperature);
-    o += ",\"salinity\":" + num(m.salinity);
-    o += ",\"light\":" + num(m.surfaceLight);
-    o += ",\"nutrients\":" + num(w.meanConcentration(w.nutrients()));
-    o += ",\"phosphate\":" + num(w.meanConcentration(w.phosphate()));
-    o += ",\"nitrogen\":" + num(w.meanConcentration(w.nitrogen()));
+    o += "\"temperature\":" + mcNum(m.temperature);
+    o += ",\"salinity\":" + mcNum(m.salinity);
+    o += ",\"light\":" + mcNum(m.surfaceLight);
+    o += ",\"nutrients\":" + mcNum(w.meanConcentration(w.nutrients()));
+    o += ",\"phosphate\":" + mcNum(w.meanConcentration(w.phosphate()));
+    o += ",\"nitrogen\":" + mcNum(w.meanConcentration(w.nitrogen()));
     o += "}";
     return o;
 }
 
-static std::string catalogJson() {
+static std::string mcCatalogJson() {
     std::string o = "[";
     const int n = beingCount();
     for (int i = 0; i < n; ++i) {
         const Being b = beingAt(i);
         if (i) o += ',';
-        o += "{\"i\":" + std::to_string(i) + ",\"n\":" + jstr(beingName(b)) + ",\"c\":" +
-             jstr(categoryName(categoryOf(b))) + "}";
+        o += "{\"i\":" + std::to_string(i) + ",\"n\":" + mcStr(beingName(b)) + ",\"c\":" +
+             mcStr(categoryName(categoryOf(b))) + "}";
     }
     o += "]";
     return o;
 }
 
 // ── Comandos (correm na thread de simulacao) ──────────────────────────────────
-static std::string errJson(const std::string& msg) { return "{\"error\":" + jstr(msg) + "}"; }
-
-static std::string runCommand(World& w, Picked& sel, const std::string& text) {
+static std::string mcRunCommand(World& w, Picked& sel, const std::string& text) {
     std::istringstream in(text);
     std::string op;
     in >> op;
-    Engine& e = G();
+    McEngine& e = mcG();
 
     if (op == "catalog") {
         static std::string cached;
-        if (cached.empty()) cached = catalogJson();
+        if (cached.empty()) cached = mcCatalogJson();
         return cached;
     }
     if (op == "pick") {
@@ -293,14 +296,14 @@ static std::string runCommand(World& w, Picked& sel, const std::string& text) {
         }
         sel = p;
         const Inspection ins = buildInspection(w, sel);
-        return ins.valid ? inspectionJson(ins) : "{}";
+        return ins.valid ? mcInspectionJson(ins) : "{}";
     }
     if (op == "info") {
         if (!sel) return "{}";
         Vec2 at;
         locatePicked(w, sel, at);
         const Inspection ins = buildInspection(w, sel);
-        return ins.valid ? inspectionJson(ins) : "{}";
+        return ins.valid ? mcInspectionJson(ins) : "{}";
     }
     if (op == "clear") {
         sel = Picked{};
@@ -310,18 +313,18 @@ static std::string runCommand(World& w, Picked& sel, const std::string& text) {
         int idx = -1;
         float x = 0.0f, y = 0.0f;
         in >> idx >> x >> y;
-        if (idx < 0 || idx >= beingCount()) return errJson("ser invalido");
+        if (idx < 0 || idx >= beingCount()) return mcErrJson("ser invalido");
         const float dx = x - 0.5f * w.width(), dy = y - 0.5f * w.height();
-        if (std::sqrt(dx * dx + dy * dy) > dishRadiusOf(w) - 5.0f) return errJson("fora da placa");
+        if (std::sqrt(dx * dx + dy * dy) > mcDishRadius(w) - 5.0f) return mcErrJson("fora da placa");
         w.spawnBeing(beingAt(idx), Vec2{x, y}, 0.0f);
         return "{\"ok\":true}";
     }
-    if (op == "medium") return mediumJson(w);
+    if (op == "medium") return mcMediumJson(w);
     if (op == "set") {
         std::string key;
         float v = 0.0f;
         in >> key >> v;
-        if (!std::isfinite(v)) return errJson("valor invalido");
+        if (!std::isfinite(v)) return mcErrJson("valor invalido");
         if (key == "temperature") {
             w.medium().temperature = std::clamp(v, 0.0f, 50.0f);
             w.refreshMedium();
@@ -337,9 +340,9 @@ static std::string runCommand(World& w, Picked& sel, const std::string& text) {
         } else if (key == "nitrogen") {
             w.setMeanConcentration(w.nitrogenField(), std::clamp(v, 0.0f, 20000.0f));
         } else {
-            return errJson("parametro desconhecido");
+            return mcErrJson("parametro desconhecido");
         }
-        return mediumJson(w);
+        return mcMediumJson(w);
     }
     if (op == "pause") {
         int p = 0;
@@ -351,21 +354,21 @@ static std::string runCommand(World& w, Picked& sel, const std::string& text) {
         e.resetReq.store(true);
         return "{\"ok\":true}";
     }
-    return errJson("comando desconhecido");
+    return mcErrJson("comando desconhecido");
 }
 
 // ── Thread de simulacao ───────────────────────────────────────────────────────
-static void simLoop() {
-    Engine& e = G();
+static void mcSimLoop() {
+    McEngine& e = mcG();
     try {
         std::unique_ptr<World> world;
         std::unique_ptr<Run> run;
         Picked sel;
 
         auto create = [&]() {
-            stage("native:world_creating");
-            const auto t0 = Clock::now();
-            world = std::make_unique<World>(mobileConfig());
+            mcStage("native:world_creating");
+            const auto t0 = McClock::now();
+            world = std::make_unique<World>(mcMobileConfig());
             run = std::make_unique<Run>();
             RunConfig rc;
             rc.spawnFounder = false;
@@ -374,7 +377,7 @@ static void simLoop() {
             run->start(*world, rc, 1);
             sel = Picked{};
             LOGI("World criado em %.2f s, %zu celulas",
-                 std::chrono::duration<double>(Clock::now() - t0).count(), world->cellCount());
+                 std::chrono::duration<double>(McClock::now() - t0).count(), world->cellCount());
         };
         create();
 
@@ -384,11 +387,11 @@ static void simLoop() {
         std::uint64_t seq = 0;
 
         while (!e.stop.load()) {
-            const auto s0 = Clock::now();
+            const auto s0 = McClock::now();
 
             // 1) comandos da interface
             for (;;) {
-                std::shared_ptr<Cmd> c;
+                std::shared_ptr<McCmd> c;
                 {
                     std::lock_guard<std::mutex> lk(e.qm);
                     if (e.queue.empty()) break;
@@ -397,11 +400,11 @@ static void simLoop() {
                 }
                 std::string r;
                 try {
-                    r = runCommand(*world, sel, c->text);
+                    r = mcRunCommand(*world, sel, c->text);
                 } catch (const std::exception& ex) {
-                    r = errJson(ex.what());
+                    r = mcErrJson(ex.what());
                 }
-                c->result.set_value(sanitizeUtf8(r));
+                c->result.set_value(mcSanitizeUtf8(r));
                 dirty = true;
             }
             if (e.resetReq.exchange(false)) {
@@ -415,7 +418,7 @@ static void simLoop() {
                 world->step(1.0f / 60.0f);
                 run->update(*world, 1.0f / 60.0f);
                 const float ms = static_cast<float>(
-                    std::chrono::duration<double, std::milli>(Clock::now() - s0).count());
+                    std::chrono::duration<double, std::milli>(McClock::now() - s0).count());
                 stepMs = 0.9f * stepMs + 0.1f * ms;
                 dirty = true;
             }
@@ -423,7 +426,7 @@ static void simLoop() {
             // 3) publicar o frame
             if (dirty) {
                 ++seq;
-                auto f = packFrame(*world, stepMs, paused, seq);
+                auto f = mcPackFrame(*world, stepMs, paused, seq);
                 {
                     std::lock_guard<std::mutex> lk(e.m);
                     e.frame = std::move(f);
@@ -431,27 +434,27 @@ static void simLoop() {
                 dirty = false;
                 if (firstFrame) {
                     firstFrame = false;
-                    stage("native:running");
+                    mcStage("native:running");
                 }
             }
 
             // 4) nao correr mais depressa que o tempo real (poupa bateria)
-            const auto elapsed = Clock::now() - s0;
+            const auto elapsed = McClock::now() - s0;
             const auto budget = std::chrono::microseconds(paused ? 30000 : 16667);
             if (elapsed < budget) std::this_thread::sleep_for(budget - elapsed);
         }
     } catch (const std::exception& ex) {
-        LOGE("simLoop excepcao: %s", ex.what());
-        stage("native:sim_EXCEPTION");
-        setError(ex.what());
+        LOGE("mcSimLoop excepcao: %s", ex.what());
+        mcStage("native:sim_EXCEPTION");
+        mcSetError(ex.what());
     } catch (...) {
-        stage("native:sim_EXCEPTION");
-        setError("excepcao desconhecida");
+        mcStage("native:sim_EXCEPTION");
+        mcSetError("excepcao desconhecida");
     }
 }
 
-static void engineStart(const std::string& dataDir) {
-    Engine& e = G();
+static void mcEngineStart(const std::string& dataDir) {
+    McEngine& e = mcG();
     if (e.started.exchange(true)) return;
     e.stop.store(false);
     {
@@ -465,19 +468,19 @@ static void engineStart(const std::string& dataDir) {
         LOGI("asset root = %s/assets", dataDir.c_str());
     } catch (const std::exception& ex) {
         LOGE("set_data_root excepcao: %s", ex.what());
-        stage("native:set_data_root_EXCEPTION");
-        setError(ex.what());
+        mcStage("native:set_data_root_EXCEPTION");
+        mcSetError(ex.what());
         e.started.store(false);
         return;
     }
 #else
     (void)dataDir;
 #endif
-    e.th = std::thread(simLoop);
+    e.th = std::thread(mcSimLoop);
 }
 
-static void engineStop() {
-    Engine& e = G();
+static void mcEngineStop() {
+    McEngine& e = mcG();
     if (!e.started.load()) return;
     e.stop.store(true);
     if (e.th.joinable()) e.th.join();
@@ -487,22 +490,22 @@ static void engineStop() {
         e.queue.clear();
     }
     e.started.store(false);
-    stage("native:exit_ok");
+    mcStage("native:exit_ok");
 }
 
-static std::string engineCommand(const std::string& text) {
-    Engine& e = G();
-    if (!e.started.load()) return errJson("motor parado");
-    const std::string err = getError();
-    if (!err.empty()) return errJson(err);
-    auto c = std::make_shared<Cmd>();
+static std::string mcEngineCommand(const std::string& text) {
+    McEngine& e = mcG();
+    if (!e.started.load()) return mcErrJson("motor parado");
+    const std::string err = mcGetError();
+    if (!err.empty()) return mcErrJson(err);
+    auto c = std::make_shared<McCmd>();
     c->text = text;
     std::future<std::string> fut = c->result.get_future();
     {
         std::lock_guard<std::mutex> lk(e.qm);
         e.queue.push_back(c);
     }
-    if (fut.wait_for(std::chrono::seconds(4)) != std::future_status::ready) return errJson("tempo esgotado");
+    if (fut.wait_for(std::chrono::seconds(4)) != std::future_status::ready) return mcErrJson("tempo esgotado");
     return fut.get();
 }
 
@@ -513,20 +516,20 @@ JNIEXPORT void JNICALL Java_com_axevdigital_openmicrocosm_Engine_nativeStart(JNI
     const char* d = env->GetStringUTFChars(dir, nullptr);
     const std::string s = d ? d : "";
     if (d) env->ReleaseStringUTFChars(dir, d);
-    engineStart(s);
+    mcEngineStart(s);
 }
 
-JNIEXPORT void JNICALL Java_com_axevdigital_openmicrocosm_Engine_nativeStop(JNIEnv*, jclass) { engineStop(); }
+JNIEXPORT void JNICALL Java_com_axevdigital_openmicrocosm_Engine_nativeStop(JNIEnv*, jclass) { mcEngineStop(); }
 
 JNIEXPORT void JNICALL Java_com_axevdigital_openmicrocosm_Engine_nativeSetPaused(JNIEnv*, jclass, jboolean p) {
-    G().sysPaused.store(p != JNI_FALSE);
+    mcG().sysPaused.store(p != JNI_FALSE);
 }
 
 JNIEXPORT jfloatArray JNICALL Java_com_axevdigital_openmicrocosm_Engine_nativeFrame(JNIEnv* env, jclass) {
     std::shared_ptr<const std::vector<float>> f;
     {
-        std::lock_guard<std::mutex> lk(G().m);
-        f = G().frame;
+        std::lock_guard<std::mutex> lk(mcG().m);
+        f = mcG().frame;
     }
     if (!f || f->empty()) return nullptr;
     jfloatArray arr = env->NewFloatArray(static_cast<jsize>(f->size()));
@@ -536,21 +539,21 @@ JNIEXPORT jfloatArray JNICALL Java_com_axevdigital_openmicrocosm_Engine_nativeFr
 }
 
 JNIEXPORT jstring JNICALL Java_com_axevdigital_openmicrocosm_Engine_nativeError(JNIEnv* env, jclass) {
-    return env->NewStringUTF(sanitizeUtf8(getError()).c_str());
+    return env->NewStringUTF(mcSanitizeUtf8(mcGetError()).c_str());
 }
 
 JNIEXPORT jstring JNICALL Java_com_axevdigital_openmicrocosm_Engine_nativeCommand(JNIEnv* env, jclass, jstring cmd) {
     const char* c = env->GetStringUTFChars(cmd, nullptr);
     const std::string text = c ? c : "";
     if (c) env->ReleaseStringUTFChars(cmd, c);
-    return env->NewStringUTF(sanitizeUtf8(engineCommand(text)).c_str());
+    return env->NewStringUTF(mcSanitizeUtf8(mcEngineCommand(text)).c_str());
 }
 
 } // extern "C"
 
 // ── Visualizador de emergencia (raylib + NativeActivity) ──────────────────────
-static std::string resolveDataDir() {
-    const std::string base = kBase;
+static std::string mcResolveDataDir() {
+    const std::string base = kMcBase;
     std::ifstream f(base + "/microcosm_data_dir.txt");
     if (f.is_open()) {
         std::string dir;
@@ -562,8 +565,8 @@ static std::string resolveDataDir() {
 
 int main(int /*argc*/, char** /*argv*/)
 {
-    stage("native:main");
-    engineStart(resolveDataDir());
+    mcStage("native:main");
+    mcEngineStart(mcResolveDataDir());
 
     InitWindow(0, 0, "Open Microcosm");
     SetTargetFPS(60);
@@ -581,9 +584,9 @@ int main(int /*argc*/, char** /*argv*/)
         std::shared_ptr<const std::vector<float>> fr;
         std::string err;
         {
-            std::lock_guard<std::mutex> lk(G().m);
-            fr = G().frame;
-            err = G().error;
+            std::lock_guard<std::mutex> lk(mcG().m);
+            fr = mcG().frame;
+            err = mcG().error;
         }
 
         if (fr && fr->size() >= 10 && !camInit) {
@@ -637,7 +640,7 @@ int main(int /*argc*/, char** /*argv*/)
             }
             EndMode2D();
             char line[200];
-            std::snprintf(line, sizeof line, "Células: %d  |  t = %.1f s  |  %d FPS", static_cast<int>(d[3]),
+            std::snprintf(line, sizeof line, "Celulas: %d  |  t = %.1f s  |  %d FPS", static_cast<int>(d[3]),
                           static_cast<double>(d[2]), GetFPS());
             DrawText(line, unit, unit, unit, {235, 245, 248, 255});
         } else {
@@ -647,7 +650,7 @@ int main(int /*argc*/, char** /*argv*/)
         EndDrawing();
     }
 
-    engineStop();
+    mcEngineStop();
     CloseWindow();
     return 0;
 }
