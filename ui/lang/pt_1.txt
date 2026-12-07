@@ -1,0 +1,75 @@
+# Open Microcosm: traducao para portugues. Chave = texto em espanhol (idioma base); \n = quebra de linha. Linhas com # sao comentarios.
+ (contraido)	 (contraído)
+ (hacia atras)	 (para trás)
+ - ESTIMACION (sin verificar)	 - ESTIMATIVA (por verificar)
+ - FUERA DE RANGO	 - FORA DO INTERVALO
+%.0f s (se diluye con el tiempo)	%.0f s (dilui-se com o tempo)
+%.0f um/s en linea recta, con cambios bruscos	%.0f um/s em linha reta, com mudanças bruscas
+%.0f%% (fotosintetiza)	%.0f%% (faz fotossíntese)
+%.0f%% de la biomasa (reproducirse pide %.0f%%)	%.0f%% da biomassa (reproduzir-se exige %.0f%%)
+%.0f%% de la biomasa para reproducirse	%.0f%% da biomassa para se reproduzir
+%.1f PSU (maximo %.0f)%s	%.1f PSU (máximo %.0f)%s
+%.1f h bio (a las %.0f h se endurece en esclerocio)	%.1f h bio (às %.0f h endurece em esclerócio)
+%.1f h bio sin comer	%.1f h bio sem comer
+%.1f h biologicas	%.1f h biológicas
+%.1f pmol de almidon	%.1f pmol de amido
+%.1f uM de materia organica	%.1f uM de matéria orgânica
+%.1f um de radio	%.1f um de raio
+%.2e pmol (auxotrofa: la aportan las bacterias)	%.2e pmol (auxótrofa: fornecida pelas bactérias)
+%.2f (se divide al llegar a 2)	%.2f (divide-se ao chegar a 2)
+%.3f /h a 20 C (duplicacion %.0f h)	%.3f /h a 20 C (duplicação %.0f h)
+%.4f pmol (sin ella no arma la valva nueva y no se divide)	%.4f pmol (sem ela não forma a valva nova e não se divide)
+%.4f pmol de glucosa equivalente	%.4f pmol de glicose equivalente
+%.5f pmol (fotosistemas y ferredoxina)	%.5f pmol (fotossistemas e ferredoxina)
+%d algas verdes unidas: le dan azucar y reciben fosforo	%d algas verdes unidas: dão-lhe açúcar e recebem fósforo
+%d bacterias, %d detritos, %d celulas (%zu vacuolas)	%d bactérias, %d detritos, %d células (%zu vacúolos)
+%s (%.0f%% aerobico)	%s (%.0f%% aeróbio)
+%s (muerta)	%s (morta)
+%s - %s, generacion %u	%s - %s, geração %u
+%zu (largo ~%.0f um)	%zu (comprimento ~%.0f um)
+%zu celulas, desliza %.1f um/s	%zu células, desliza %.1f um/s
+%zu madurando: liberaran zoosporas	%zu a amadurecer: libertarão zoósporos
+%zu nodos y %zu tubos; %zu ciclos (anastomosis)	%zu nós e %zu tubos; %zu ciclos (anastomose)
+%zu nodos, %zu puntas	%zu nós, %zu pontas
+%zu nodos, %zu puntas en crecimiento	%zu nós, %zu pontas em crescimento
+%zu nodos, %zu tubos, %zu ciclos	%zu nós, %zu tubos, %zu ciclos
+%zu puntas explorando; %zu nodos tocando comida	%zu pontas a explorar; %zu nós a tocar em comida
+%zu: fijan N2 donde el O2 no los inhibe	%zu: fixam N2 onde o O2 não os inibe
+'Lagrima de cisne': estira un cuello hasta 7 veces su cuerpo en segundos para atrapar presas.	'Lágrima de cisne': estica um pescoço até 7 vezes o seu corpo em segundos para apanhar presas.
+'Moho de agua' (oomiceto): hifas que disuelven detritos con enzimas. Sin comida, las puntas se vuelven zoosporangios.	'Bolor de água' (oomiceto): hifas que dissolvem detritos com enzimas. Sem comida, as pontas tornam-se zoosporângios.
+0 (la arrastra el agua)	0 (a água arrasta-a)
+: se repolariza hacia el lado libre (Abercrombie)	: repolariza-se para o lado livre (Abercrombie)
+: toca el vidrio en segundos	: toca o vidro em segundos
+Al morir	Ao morrer
+Alga de dos flagelos que nada como en brazada. Dentro de la pared madre se divide en 4 hijas.	Alga de dois flagelos que nada como em braçadas. Dentro da parede materna divide-se em 4 filhas.
+Alga filamentosa con dos cloroplastos en estrella por celula. Vive en charcas y sobre el suelo humedo.	Alga filamentosa com dois cloroplastos em estrela por célula. Vive em charcos e sobre o solo húmido.
+Alga filamentosa con el cloroplasto en espiral. Crece a lo largo y se divide con un tabique.	Alga filamentosa com o cloroplasto em espiral. Cresce ao comprido e divide-se com um septo.
+Alga filamentosa con un cloroplasto en placa que gira: de frente con poca luz y de canto con mucha.	Alga filamentosa com um cloroplasto em placa que roda: de frente com pouca luz e de lado com muita.
+Alga filamentosa: cada division deja un anillo (capuchon) en la pared, asi se cuentan las veces que se dividio.	Alga filamentosa: cada divisão deixa um anel (capuz) na parede, assim contam-se as vezes que se dividiu.
+Alga verde de ~35 um con dos flagelos dentro de una envoltura de gelatina. Cuando el charco se seca se enquista y se vuelve rojo sangre (astaxantina).	Alga verde de ~35 um com dois flagelos dentro de um invólucro de gelatina. Quando o charco seca, enquista-se e fica vermelho-sangue (astaxantina).
+Alga verde en filamento de celulas cortas de ~8 um de ancho, cada una con un cloroplasto en banda que abraza la mitad de la pared.	Alga verde em filamento de células curtas de ~8 um de largura, cada uma com um cloroplasto em banda que abraça metade da parede.
+Alga verde en media luna de ~11 um, la del ensayo de toxicidad estandar (OECD 201). Crece rapido y es muy sensible a los contaminantes.	Alga verde em meia-lua de ~11 um, a do ensaio de toxicidade padrão (OECD 201). Cresce depressa e é muito sensível aos contaminantes.
+Alga verde oval de ~9 um. En los estanques forma grupos de 4 celulas en fila; en cultivo vive casi siempre suelta. Se usa en ensayos de toxicidad.	Alga verde oval de ~9 um. Nos lagos forma grupos de 4 células em fila; em cultura vive quase sempre solta. Usa-se em ensaios de toxicidade.
+Alga verde redonda de ~7 um, inmovil, con un cloroplasto en copa. Se reproduce formando 4 autosporas dentro de la pared de la madre.	Alga verde redonda de ~7 um, imóvel, com um cloroplasto em taça. Reproduz-se formando 4 autósporos dentro da parede da mãe.
+Allomyces - pared gruesa y parda	Allomyces - parede grossa e castanha
+Almidon	Amido
+Almidón	Amido
+Ameba con una testa ovalada (~70 um) de escamas de silice con espinas. Asoma seudopodos finos por la abertura. Vive en el musgo.	Ameba com uma testa oval (~70 um) de escamas de sílica com espinhos. Mostra pseudópodes finos pela abertura. Vive no musgo.
+Ameba gigante (~0,3 mm, a veces casi 1 mm) con muchos nucleos. Extiende varios seudopodos a la vez y envuelve ciliados y algas.	Ameba gigante (~0,3 mm, às vezes quase 1 mm) com muitos núcleos. Estende vários pseudópodes de uma vez e envolve ciliados e algas.
+Ameba gigante: extiende seudopodos, envuelve a la presa con la membrana y la encierra en una vacuola.	Ameba gigante: estende pseudópodes, envolve a presa com a membrana e encerra-a num vacúolo.
+Ameba que vive dentro de una testa parda en forma de cupula; asoma seudopodos por la abertura.	Ameba que vive dentro de uma testa castanha em forma de cúpula; mostra pseudópodes pela abertura.
+Ameboflagelado de suelos y aguas termales: tolera mas de 40 grados y se enquista si se seca.	Amebo-flagelado de solos e águas termais: tolera mais de 40 graus e enquista-se se secar.
+Apareamiento	Acasalamento
+Apoptosis	Apoptose
+Arcilla	Argila
+Arcilla: láminas de silicato de menos de 4 µm. Tan chicas que el movimiento browniano supera a la sedimentación: quedan en suspensión y enturbian el agua.	Argila: lâminas de silicato com menos de 4 µm. Tão pequenas que o movimento browniano supera a sedimentação: ficam em suspensão e turvam a água.
+Ayuno (autofagia)	Jejum (autofagia)
+Azufre	Enxofre
+Bacilo grampositivo de suelo y agua dulce: su pared de peptidoglicano es tan gruesa que retiene el cristal violeta de la tincion de Gram (las gramnegativas lo pierden con el decolorante y se ven rosadas).	Bacilo gram-positivo de solo e água doce: a sua parede de peptidoglicano é tão grossa que retém o violeta de cristal da coloração de Gram (as gram-negativas perdem-no com o descolorante e ficam rosadas).
+Bacteria	Bactéria
+Bacteria (bacilo)	Bactéria (bacilo)
+Bacteria cazadora de bacterias: nada a ~100 um/s, entra entre las membranas de su presa, crece adentro y sale con varias hijas.	Bactéria caçadora de bactérias: nada a ~100 um/s, entra entre as membranas da presa, cresce lá dentro e sai com várias filhas.
+Bacteria depredadora	Bactéria predadora
+Bacterias	Bactérias
+Bacterias (bacilos)	Bactérias (bacilos)
+Bacterias y hongos la descomponen y liberan nutrientes disueltos; los ciliados filtradores la comen. Da sombra a lo que tiene debajo.	Bactérias e fungos decompõem-no e libertam nutrientes dissolvidos; os ciliados filtradores comem-no. Faz sombra ao que está por baixo.
