@@ -3,6 +3,7 @@ package com.axevdigital.openmicrocosm;
 import android.app.Activity;
 import android.os.Bundle;
 import android.util.Base64;
+import android.util.Log;
 import android.view.Window;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
@@ -12,8 +13,13 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import java.util.Arrays;
 
 /**
  * Ecra do simulador: um WebView com a interface (HTML/JS) + o motor nativo.
@@ -22,8 +28,12 @@ import java.nio.ByteOrder;
  *  - UI_URL (se definido, p.ex. um site na Vercel), com fallback automatico para
  *  - a copia incluida na app (assets/index.html, que vem da pasta ui/ do repo).
  * Assim da para mudar botoes e textos sem recompilar a app: basta publicar o site.
+ *
+ * Idioma: as traducoes (assets/lang/pt_*.txt) sao juntadas em filesDir/lang_pt.txt, que o motor le.
  */
 public class WebActivity extends Activity {
+
+    private static final String TAG = "OpenMicrocosm";
 
     /** Endereco da interface hospedada (Vercel). Vazio = usar so a copia local. */
     private static final String UI_URL = "";
@@ -39,6 +49,7 @@ public class WebActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN |
                              WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
+        installLanguage();
         Engine.nativeStart(getFilesDir().getAbsolutePath());
 
         web = new WebView(this);
@@ -75,6 +86,29 @@ public class WebActivity extends Activity {
         }
     }
 
+    /** Junta assets/lang/*.txt em filesDir/lang_pt.txt (o motor le este ficheiro ao arrancar). */
+    private void installLanguage() {
+        try {
+            String[] names = getAssets().list("lang");
+            if (names == null || names.length == 0) return;
+            Arrays.sort(names);
+            File out = new File(getFilesDir(), "lang_pt.txt");
+            try (OutputStream os = new FileOutputStream(out, false)) {
+                byte[] buf = new byte[8192];
+                for (String n : names) {
+                    if (!n.endsWith(".txt")) continue;
+                    try (InputStream is = getAssets().open("lang/" + n)) {
+                        int r;
+                        while ((r = is.read(buf)) != -1) os.write(buf, 0, r);
+                    }
+                    os.write('\n');
+                }
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "installLanguage: " + e);
+        }
+    }
+
     @Override
     protected void onPause() {
         super.onPause();
@@ -106,7 +140,7 @@ public class WebActivity extends Activity {
             String err = Engine.nativeError();
             if (err != null && !err.isEmpty()) return "ERR:" + err;
             float[] a = Engine.nativeFrame();
-            if (a == null || a.length < 10) return "";
+            if (a == null || a.length < 14) return "";
             long seq = (long) a[1];
             if (seq == lastSeq) return "";
             lastSeq = seq;
