@@ -1,0 +1,96 @@
+Evita la luz	Evita a luz
+Evita su baba	Evita o seu muco
+Exudación	Exsudação
+Fago que la infecta	Fago que a infeta
+Fagocitosis	Fagocitose
+Fermentación	Fermentação
+Fibroblasto NIH/3T3 (raton)	Fibroblasto NIH/3T3 (rato)
+Fibroblasto dermico humano	Fibroblasto dérmico humano
+Fijo	Fixo
+Fisiologia y fuentes	Fisiologia e fontes
+Flagelado con miles de flagelos del intestino de las termitas: digiere la madera por ellas y no tolera el oxigeno.	Flagelado com milhares de flagelos do intestino das térmitas: digere a madeira por elas e não tolera o oxigénio.
+Flagelado pardo-oliva de ~45 um con dos flagelos y dos cloroplastos. Al molestarlo dispara sus eyectosomas y sale despedido.	Flagelado castanho-oliva de ~45 um com dois flagelos e dois cloroplastos. Ao ser incomodado dispara os seus ejetossomas e sai disparado.
+Flagelado verde con mancha ocular: nada hacia la luz y hace fotosintesis, pero tambien absorbe comida.	Flagelado verde com mancha ocular: nada em direção à luz e faz fotossíntese, mas também absorve comida.
+Flujos de	Fluxos de
+Fluorescencia	Fluorescência
+Fosforo	Fósforo
+Fotosíntesis	Fotossíntese
+Fototaxis	Fototaxia
+Frústula vacía	Frústula vazia
+Frústula vacía de diatomea: la caja de sílice (ópalo) que queda cuando muere la célula. No se descompone, a diferencia del resto del organismo; el rafe y las estrías siguen intactos.	Frústula vazia de diatomácea: a caixa de sílica (ópalo) que fica quando a célula morre. Não se decompõe, ao contrário do resto do organismo; o rafe e as estrias continuam intactos.
+Globulo blanco chico (~8 um) de la inmunidad adaptativa (celulas T y B): un nucleo redondo y oscuro casi lo llena, con un anillo delgado de citoplasma celeste en la tincion de Giemsa.	Glóbulo branco pequeno (~8 um) da imunidade adaptativa (células T e B): um núcleo redondo e escuro quase o enche, com um anel fino de citoplasma azul-claro na coloração de Giemsa.
+Globulo blanco que caza bacterias: sigue el rastro quimico que ellas dejan (peptidos formilados, fMLP), las envuelve y las digiere. No se divide y vive solo horas; muere por apoptosis, sin inflamar.	Glóbulo branco que caça bactérias: segue o rasto químico que elas deixam (péptidos formilados, fMLP), envolve-as e digere-as. Não se divide e vive só horas; morre por apoptose, sem inflamar.
+Glucosa	Glicose
+Glucógeno	Glicogénio
+Glóbulos de azufre elemental: se forman donde hay sulfuros (fuentes termales). Muy refringentes: borde negro y centro brillante.	Glóbulos de enxofre elementar: formam-se onde há sulfuretos (fontes termais). Muito refringentes: bordo negro e centro brilhante.
+Grano	Grão
+Granos de arena	Grãos de areia
+Granulo de reserva	Grânulo de reserva
+Hambre	Fome
+Hemólisis	Hemólise
+Heterocistos fijan nitrogeno del aire	Heterocistos fixam nitrogénio do ar
+Hidrogenosoma	Hidrogenossoma
+Hielo marino	Gelo marinho
+Hierro	Ferro
+Hierro (Fe)	Ferro (Fe)
+Hifas / zoosporas	Hifas / zoósporos
+Hongo - zoospora nadadora	Fungo - zoósporo nadador
+Hongo acuatico (Blastocladiomycota): hifas que se bifurcan en dos y zoosporas con un solo flagelo. Con hambre prolongada forma esporangios de resistencia pardos que duermen hasta que vuelve la comida.	Fungo aquático (Blastocladiomycota): hifas que se bifurcam em duas e zoósporos com um só flagelo. Com fome prolongada forma esporângios de resistência castanhos que dormem até a comida voltar.
+Hongo liquenizante (micobionte)	Fungo liquenizante (micobionte)
+Hongo parasito de algas: su zoospora nada hasta un alga, se enquista, la vacia con rizoides y libera decenas de zoosporas.	Fungo parasita de algas: o seu zoósporo nada até uma alga, enquista-se, esvazia-a com rizoides e liberta dezenas de zoósporos.
+Hongos	Fungos
+Hongos liquenizantes	Fungos liquenizantes
+Hongos y mohos	Fungos e bolores
+Huye de	Foge de
+Individuos	Indivíduos
+Ingestión de una partícula grande (una bacteria, otra célula) envolviéndola con la membrana hasta cerrar una vacuola. La hacen las amebas para comer y los neutrófilos para defender.	Ingestão de uma partícula grande (uma bactéria, outra célula) envolvendo-a com a membrana até fechar um vacúolo. As amebas fazem-no para comer e os neutrófilos para defender.
+Inhibición por contacto	Inibição por contacto
+Intestino de termita	Intestino de térmita
+Jugo celular	Suco celular
+La bacteria se dividio o murio	A bactéria dividiu-se ou morreu
+La celula se muere y se encoge	A célula morre e encolhe
+La levadura del pan y la cerveza: celulas ovaladas de ~6 um que se reproducen por gemacion. Con oxigeno respira; sin el fermenta el azucar a alcohol y CO2.	A levedura do pão e da cerveja: células ovais de ~6 um que se reproduzem por gemulação. Com oxigénio respira; sem ele fermenta o açúcar em álcool e CO2.
+La particula desaparecio	A partícula desapareceu
+La sal disuelve la pared	O sal dissolve a parede
+La zoospora infecto un alga o se enquisto	O zoósporo infetou uma alga ou enquistou-se
+Largo de red	Comprimento da rede
+Largo total	Comprimento total
+Latencia	Latência
+Levadura	Levedura
+Levadura: absorbe azucares disueltos, respira o fermenta sin oxigeno, y se reproduce por gemacion.	Levedura: absorve açúcares dissolvidos, respira ou fermenta sem oxigénio, e reproduz-se por gemulação.
+Limo de cuarzo	Limo de quartzo
+Linea celular de cancer de cuello uterino, la primera humana inmortal (1951). Epitelial y poligonal; no deja de dividirse al llenarse la placa y consume mucha glucosa que convierte en lactato (efecto Warburg), que acidifica el medio.	Linha celular de cancro do colo do útero, a primeira humana imortal (1951). Epitelial e poligonal; não deixa de se dividir ao encher a placa e consome muita glicose que converte em lactato (efeito Warburg), que acidifica o meio.
+Linea de fibroblastos de embrion de raton (3T3, 1962). Fusiformes y pegados al fondo, se frenan al tocarse y dejan de dividirse al llenar la placa: el ejemplo clasico de inhibicion por contacto.	Linha de fibroblastos de embrião de rato (3T3, 1962). Fusiformes e colados ao fundo, travam-se ao tocar-se e deixam de se dividir ao encher a placa: o exemplo clássico de inibição por contacto.
+Linea de queratinocitos humanos (las celulas de la epidermis). Poligonales, crecen en islotes que se unen hasta cubrir la placa; se usan para estudiar el cierre de heridas.	Linha de queratinócitos humanos (as células da epiderme). Poligonais, crescem em ilhotas que se juntam até cobrir a placa; usam-se para estudar o fecho de feridas.
+Linfocito	Linfócito
+Lisosoma	Lisossoma
+Locomocion	Locomoção
+Manchas de materia orgánica	Manchas de matéria orgânica
+Mantenimiento	Manutenção
+Masa	Massa
+Materia organica muerta	Matéria orgânica morta
+Materia orgánica	Matéria orgânica
+Medio	Meio
+Medio local	Meio local
+Mica: escamas hexagonales finísimas y brillantes. Por su forma plana se asientan despacio.	Mica: escamas hexagonais finíssimas e brilhantes. Pela sua forma plana assentam devagar.
+Micelio	Micélio
+Micelio de %s	Micélio de %s
+Micobionte: hongo que vive unido a un alga verde. Ella le da azucar por fotosintesis; el le devuelve fosforo y la protege de parasitos como los quitridios. Solo no puede crecer casi nada.	Micobionte: fungo que vive unido a uma alga verde. Ela dá-lhe açúcar por fotossíntese; ele devolve-lhe fósforo e protege-a de parasitas como os quitrídios. Sozinho não consegue crescer quase nada.
+Mineral - no esta vivo	Mineral - não está vivo
+Minerales	Minerais
+Mitocondria	Mitocôndria
+Moho mucilaginoso (Amoebozoa): no es un hongo	Bolor mucilaginoso (Amoebozoa): não é um fungo
+Monocito	Monócito
+Movimiento	Movimento
+Muerte	Morte
+Muerte y lisis	Morte e lise
+Murio hace mucho	Morreu há muito
+N2 fijado	N2 fixado
+NO es un hongo: es un moho mucilaginoso, una sola celula gigante con miles de nucleos. Explora en abanico, deja un rastro de baba que evita, y la red de tubos que lleva mas citoplasma se ensancha mientras el resto se retrae. Asi encuentra caminos eficientes entre trozos de comida (laberintos, redes parecidas a las del tren).	NÃO é um fungo: é um bolor mucilaginoso, uma só célula gigante com milhares de núcleos. Explora em leque, deixa um rasto de muco que evita, e a rede de tubos que leva mais citoplasma alarga-se enquanto o resto se retrai. Assim encontra caminhos eficientes entre pedaços de comida (labirintos, redes parecidas com as do comboio).
+Nadan con 'corridas y giros' y siguen la comida comparando la concentracion de ahora con la de hace un segundo.	Nadam com 'corridas e viragens' e seguem a comida comparando a concentração de agora com a de há um segundo.
+Neutrofilo	Neutrófilo
+Nitrógeno	Nitrogénio
+No se descompone	Não se decompõe
+No se mueve sola	Não se move sozinha
+Nombre	Nome
+Nucleo	Núcleo
