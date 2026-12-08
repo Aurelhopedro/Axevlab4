@@ -9,13 +9,14 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Roboto,sans-serif;overflow:hidden}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
-#hud{position:fixed;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 6px) 12px 10px;font-size:12px;color:var(--dim);background:linear-gradient(#0d131ee6,transparent);pointer-events:none}
-#banner{position:fixed;top:34px;left:50%;transform:translateX(-50%);background:#1d4e57;color:#ebf5f8;border:1px solid var(--acc);border-radius:20px;padding:6px 14px;font-size:13px;display:none;max-width:90%;text-align:center}
-#bar{position:fixed;left:0;right:0;bottom:0;height:var(--barh);display:flex;gap:6px;padding:8px calc(env(safe-area-inset-right) + 8px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 8px);background:#0d131ef2;border-top:1px solid var(--line);z-index:5}
-#bar button{flex:1;border:1px solid var(--line);background:var(--panel);color:var(--txt);border-radius:10px;font-size:12px;padding:2px;line-height:1.2}
+#hud{position:fixed;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 6px) 12px 10px;font-size:12px;color:var(--dim);background:linear-gradient(#0d131ee6,transparent);pointer-events:none;display:flex;justify-content:space-between;gap:8px}
+#speed{pointer-events:auto;border:1px solid var(--line);background:var(--panel);color:var(--acc);border-radius:12px;padding:2px 10px;font-size:12px}
+#banner{position:fixed;top:36px;left:50%;transform:translateX(-50%);background:#1d4e57;color:#ebf5f8;border:1px solid var(--acc);border-radius:20px;padding:6px 14px;font-size:13px;display:none;max-width:92%;text-align:center;z-index:6}
+#bar{position:fixed;left:0;right:0;bottom:0;height:var(--barh);display:flex;gap:5px;padding:8px calc(env(safe-area-inset-right) + 6px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 6px);background:#0d131ef2;border-top:1px solid var(--line);z-index:5}
+#bar button{flex:1;min-width:0;border:1px solid var(--line);background:var(--panel);color:var(--txt);border-radius:10px;font-size:11px;padding:2px;line-height:1.2}
 #bar button b{display:block;font-size:18px;font-weight:400}
 #bar button.on{border-color:var(--acc);background:#173845;color:var(--acc)}
-.sheet{position:fixed;left:0;right:0;bottom:var(--barh);max-height:58%;overflow:auto;background:var(--panel);border-top:1px solid var(--line);border-radius:14px 14px 0 0;padding:12px 14px 16px;transform:translateY(120%);transition:transform .18s;z-index:4}
+.sheet{position:fixed;left:0;right:0;bottom:var(--barh);max-height:60%;overflow:auto;background:var(--panel);border-top:1px solid var(--line);border-radius:14px 14px 0 0;padding:12px 14px 16px;transform:translateY(120%);transition:transform .18s;z-index:4}
 .sheet.open{transform:none}
 .sheet h2{margin:0 0 4px;font-size:17px}
 .sheet .sub{color:var(--acc);font-size:12px;margin-bottom:8px}
@@ -30,35 +31,72 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 .chip.on{border-color:var(--acc);color:var(--acc)}
 input[type=search]{width:100%;background:#0d131e;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:8px;margin-bottom:8px;font-size:14px}
 .item{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #1a2a3d;color:var(--txt);padding:11px 4px;font-size:14px}
+.item small{display:block;color:var(--dim);font-size:12px;margin-top:3px;line-height:1.4}
 .row{margin:10px 0}
 .row label{display:flex;justify-content:space-between;font-size:13px;color:var(--dim)}
 .row input{width:100%}
-.btn{border:1px solid var(--line);background:#0d131e;color:var(--txt);border-radius:8px;padding:9px 14px;font-size:13px;margin-top:6px}
+.btn{border:1px solid var(--line);background:#0d131e;color:var(--txt);border-radius:8px;padding:9px 14px;font-size:13px;margin:6px 6px 0 0}
+.btn.acc{border-color:var(--acc);color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.tool{border:1px solid var(--line);background:#0d131e;color:var(--txt);border-radius:10px;padding:10px 4px;font-size:12px;line-height:1.3}
+.tool b{display:block;font-size:22px;font-weight:400}
+.tool.on{border-color:var(--acc);color:var(--acc);background:#173845}
 #msg{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;color:var(--dim);font-size:14px;z-index:9;background:var(--bg)}
+#joy{position:fixed;left:18px;bottom:calc(var(--barh) + 18px);width:124px;height:124px;border-radius:50%;border:2px solid var(--acc);background:#0d131eaa;display:none;z-index:3;touch-action:none}
+#knob{position:absolute;left:37px;top:37px;width:50px;height:50px;border-radius:50%;background:var(--acc);opacity:.8}
+#ctl{position:fixed;right:14px;bottom:calc(var(--barh) + 18px);display:none;flex-direction:column;gap:8px;z-index:3}
+#ctl button{border:1px solid var(--acc);background:#0d131eaa;color:var(--acc);border-radius:12px;padding:12px 16px;font-size:13px;touch-action:none}
+#ctl button.on{background:var(--acc);color:#0d131e}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="hud">A iniciar…</div>
+<div id="hud"><span id="hudtxt">A iniciar…</span><button id="speed">×1</button></div>
 <div id="banner"></div>
 
+<div id="joy"><div id="knob"></div></div>
+<div id="ctl">
+  <button id="bProp">Batir flagelo</button>
+  <button id="bPseudo">Pseudópode</button>
+  <button id="bExit">Sair do controlo</button>
+</div>
+
 <div class="sheet" id="info"></div>
+
 <div class="sheet" id="catalog">
   <h2>Catálogo</h2>
   <input type="search" id="q" placeholder="Procurar…">
   <div class="chips" id="chips"></div>
   <div id="list"></div>
 </div>
+
+<div class="sheet" id="tools">
+  <h2>Ferramentas</h2>
+  <div class="grid" id="toolgrid"></div>
+  <button class="btn acc" id="bStats">📊 Estatísticas</button>
+  <button class="btn acc" id="bGloss">📖 Glossário</button>
+  <button class="btn" id="bThin">Ralear 10 %</button>
+</div>
+
 <div class="sheet" id="medium">
   <h2>Meio da placa</h2>
   <div id="sliders"></div>
   <button class="btn" id="reset">Reiniciar placa</button>
 </div>
 
+<div class="sheet" id="stats"><h2>Estatísticas</h2><div id="statbody"></div></div>
+
+<div class="sheet" id="gloss">
+  <h2>Glossário</h2>
+  <input type="search" id="gq" placeholder="Procurar termo…">
+  <div id="glist"></div>
+</div>
+
 <div id="bar">
   <button id="bMove" class="on"><b>✋</b>Ver</button>
   <button id="bInfo"><b>🔍</b>Ficha</button>
   <button id="bCat"><b>➕</b>Inserir</button>
+  <button id="bTools"><b>🛠</b>Ferram.</button>
   <button id="bMed"><b>🌡</b>Meio</button>
   <button id="bPause"><b>⏸</b>Pausa</button>
 </div>
@@ -73,10 +111,11 @@ let W = 0, H = 0, dpr = 1;
 let F = null;                 // último frame
 let view = {s: 1, x: 0, y: 0};
 let fitted = false;
-let tool = 'view';            // view | info | insert
+let tool = 'view';            // view | info | insert | stir | grab | ink | detritus | remove | lyse
 let chosen = null;            // ser a inserir {i,n}
 let selAt = null, selR = 10;  // realce da ficha
 let paused = false;
+let controlling = false;
 
 if (!A) {
   $('msg').style.display = 'flex';
@@ -100,7 +139,15 @@ function parse(b64) {
   const bin = atob(b64), buf = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
   const d = new Float32Array(buf.buffer);
-  return {seq: d[1], t: d[2], cells: d[3], w: d[4], h: d[5], dr: d[6], ms: d[7], paused: d[8] > 0, n: d[9] | 0, d};
+  const f = {seq: d[1], t: d[2], cells: d[3], w: d[4], h: d[5], dr: d[6], ms: d[7], paused: d[8] > 0,
+             nb: d[9] | 0, nBac: d[10] | 0, nAmb: d[11] | 0, nOrg: d[12] | 0, speed: d[13] | 0, d};
+  let p = 14;
+  f.bodyOff = p;
+  for (let k = 0; k < f.nb; k++) p += 6 + 2 * (d[p + 5] | 0);
+  f.bacOff = p; p += 3 * f.nBac;
+  f.ambOff = p; p += 4 * f.nAmb;
+  f.orgOff = p;
+  return f;
 }
 function fit() {
   const s = Math.min(W, H - 130) * 0.5 / (F.dr + 20);
@@ -116,61 +163,134 @@ function poll() {
         F = parse(r);
         if (!fitted) fit();
         paused = F.paused; $('bPause').innerHTML = paused ? '<b>▶</b>Continuar' : '<b>⏸</b>Pausa';
-        $('hud').textContent = `Células ${F.cells} · t ${F.t.toFixed(1)} s · passo ${F.ms.toFixed(0)} ms`;
+        $('speed').textContent = '×' + F.speed;
+        $('hudtxt').textContent = `Células ${F.cells} · t ${F.t.toFixed(1)} s · passo ${F.ms.toFixed(0)} ms`;
       }
-    } catch (e) { $('hud').textContent = String(e); }
+    } catch (e) { $('hudtxt').textContent = String(e); }
   }
   setTimeout(poll, 40);
 }
 
 // ---------- desenho ----------
+const BAC = {0: '#8fb58a', 1: '#a56bd6', 2: '#6fa8dc', 3: '#e6c35a', 9: '#e06666'};
+const ORG = {0: '#d9d4c0', 1: '#f0a35e', 2: '#4fa44f', 3: '#b27bd6'};
 function draw() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.fillStyle = '#0d131e'; ctx.fillRect(0, 0, W, H);
   if (F) {
-    ctx.setTransform(dpr * view.s, 0, 0, dpr * view.s, dpr * view.x, dpr * view.y);
-    const cx = F.w / 2, cy = F.h / 2, lw = Math.max(1 / view.s, 0.6);
+    const d = F.d, s = view.s;
+    ctx.setTransform(dpr * s, 0, 0, dpr * s, dpr * view.x, dpr * view.y);
+    const cx = F.w / 2, cy = F.h / 2, lw = Math.max(1 / s, 0.6);
     ctx.beginPath(); ctx.arc(cx, cy, F.dr, 0, 6.2832);
     ctx.fillStyle = '#162634'; ctx.fill();
-    ctx.lineWidth = 2 / view.s; ctx.strokeStyle = '#5abecd'; ctx.stroke();
-    const d = F.d; let p = 10;
+    ctx.lineWidth = 2 / s; ctx.strokeStyle = '#5abecd'; ctx.stroke();
+
+    // partículas ambientais: tinta, detritos, minerais
+    let p = F.ambOff;
+    for (let i = 0; i < F.nAmb; i++, p += 4) {
+      const code = d[p + 3] | 0, r = Math.max(d[p + 2], 1.3 / s);
+      ctx.fillStyle = code === 0 ? 'rgba(225,235,245,.55)' : code === 1 ? '#a8844f' : '#8f9aa6';
+      ctx.fillRect(d[p] - r, d[p + 1] - r, 2 * r, 2 * r);
+    }
+    // bactérias
+    p = F.bacOff;
+    const bs = Math.max(1.0, 1.7 / s);
+    let last = -1;
+    for (let i = 0; i < F.nBac; i++, p += 3) {
+      const st = d[p + 2] | 0;
+      if (st !== last) { ctx.fillStyle = BAC[st] || '#8fb58a'; last = st; }
+      const big = st === 3 ? 4 : st === 9 ? 1.4 : 1;
+      ctx.fillRect(d[p] - bs * big / 2, d[p + 1] - bs / 2, bs * big, bs);
+    }
+    // células
+    p = F.bodyOff;
     ctx.lineWidth = lw; ctx.lineJoin = 'round';
-    for (let k = 0; k < F.n; k++) {
+    for (let k = 0; k < F.nb; k++) {
       const n = d[p + 5] | 0, c = `${d[p] | 0},${d[p + 1] | 0},${d[p + 2] | 0}`;
       ctx.beginPath(); ctx.moveTo(d[p + 6], d[p + 7]);
       for (let i = 1; i < n; i++) ctx.lineTo(d[p + 6 + 2 * i], d[p + 7 + 2 * i]);
       ctx.closePath();
-      ctx.fillStyle = `rgba(${c},.32)`; ctx.fill();
+      ctx.fillStyle = `rgba(${c},.30)`; ctx.fill();
       ctx.strokeStyle = `rgb(${c})`; ctx.stroke();
       p += 6 + 2 * n;
     }
+    // organelos (só quando há zoom suficiente para se verem)
+    if (s > 0.9) {
+      p = F.orgOff; let lt = -1;
+      for (let i = 0; i < F.nOrg; i++, p += 4) {
+        const t = d[p + 3] | 0;
+        if (t !== lt) { ctx.fillStyle = ORG[t] || '#9fb0b8'; lt = t; }
+        ctx.beginPath(); ctx.arc(d[p], d[p + 1], Math.max(d[p + 2], 0.8 / s), 0, 6.2832); ctx.fill();
+      }
+    }
     if (selAt) {
-      ctx.beginPath(); ctx.arc(selAt[0], selAt[1], selR + 6 / view.s, 0, 6.2832);
-      ctx.lineWidth = 2 / view.s; ctx.strokeStyle = '#ffd34d'; ctx.stroke();
+      ctx.beginPath(); ctx.arc(selAt[0], selAt[1], selR + 6 / s, 0, 6.2832);
+      ctx.lineWidth = 2 / s; ctx.strokeStyle = '#ffd34d'; ctx.stroke();
     }
   }
   requestAnimationFrame(draw);
 }
 
-// ---------- toque: 1 dedo arrasta, toque curto age, 2 dedos zoom ----------
+// ---------- toque ----------
 const ptrs = new Map(); let tap = null, pinch = null;
+let toolDrag = false, prevW = null, lastSend = 0, grabbed = false;
 function two() { const [a, b] = [...ptrs.values()]; return {dist: Math.hypot(a.x - b.x, a.y - b.y) || 1, mid: {x: (a.x + b.x) / 2, y: (a.y + b.y) / 2}}; }
 function zoomAt(c, k) {
   const ns = Math.min(Math.max(view.s * k, 0.05), 40), k2 = ns / view.s;
   view.x = c.x - (c.x - view.x) * k2; view.y = c.y - (c.y - view.y) * k2; view.s = ns;
 }
+function toWorld(sx, sy) { return [(sx - view.x) / view.s, (sy - view.y) / view.s]; }
+const DRAG_TOOLS = ['stir', 'grab', 'ink'];
+
+function startToolDrag(e) {
+  if (!A || !F || !DRAG_TOOLS.includes(tool)) return;
+  const [x, y] = toWorld(e.clientX, e.clientY);
+  toolDrag = true; prevW = {x, y, t: performance.now()}; grabbed = false;
+  if (tool === 'grab') {
+    const r = cmd(`grab ${x.toFixed(1)} ${y.toFixed(1)}`);
+    grabbed = !!r.ok;
+    if (!grabbed) { toolDrag = false; banner('Não há nenhuma célula aqui.'); }
+  } else if (tool === 'ink') {
+    cmd(`ink ${x.toFixed(1)} ${y.toFixed(1)} ${(14).toFixed(0)} 150`);
+  }
+}
+function moveToolDrag(e) {
+  const now = performance.now();
+  if (now - lastSend < 50) return;
+  const [x, y] = toWorld(e.clientX, e.clientY);
+  if (tool === 'stir') {
+    const dt = Math.max((now - prevW.t) / 1000, 0.016);
+    let vx = (x - prevW.x) / dt, vy = (y - prevW.y) / dt;
+    const m = Math.hypot(vx, vy), cap = 500;
+    if (m > cap) { vx *= cap / m; vy *= cap / m; }
+    cmd(`stir ${x.toFixed(1)} ${y.toFixed(1)} ${vx.toFixed(1)} ${vy.toFixed(1)} ${(40).toFixed(0)}`);
+  } else if (tool === 'grab' && grabbed) {
+    cmd(`grabmove ${x.toFixed(1)} ${y.toFixed(1)}`);
+  } else if (tool === 'ink') {
+    cmd(`ink ${x.toFixed(1)} ${y.toFixed(1)} 14 80`);
+  }
+  prevW = {x, y, t: now}; lastSend = now;
+}
+function endToolDrag() {
+  if (!toolDrag) return;
+  toolDrag = false;
+  if (tool === 'stir') cmd('stirend');
+  else if (tool === 'grab') cmd('grabend');
+}
+
 cv.addEventListener('pointerdown', e => {
   cv.setPointerCapture(e.pointerId);
   ptrs.set(e.pointerId, {x: e.clientX, y: e.clientY});
-  if (ptrs.size === 1) tap = {x: e.clientX, y: e.clientY, t: Date.now(), moved: false};
-  else { if (tap) tap.moved = true; pinch = two(); }
+  if (ptrs.size === 1) { tap = {x: e.clientX, y: e.clientY, t: Date.now(), moved: false}; startToolDrag(e); }
+  else { if (tap) tap.moved = true; endToolDrag(); pinch = two(); }
 });
 cv.addEventListener('pointermove', e => {
   const p = ptrs.get(e.pointerId); if (!p) return;
   const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
   if (ptrs.size === 1) {
-    view.x += dx; view.y += dy;
     if (tap && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 10) tap.moved = true;
+    if (toolDrag) moveToolDrag(e);
+    else { view.x += dx; view.y += dy; }
   } else if (ptrs.size === 2 && pinch) {
     const n = two();
     zoomAt(n.mid, n.dist / pinch.dist);
@@ -179,31 +299,40 @@ cv.addEventListener('pointermove', e => {
   }
 });
 function up(e) {
-  if (ptrs.size === 1 && tap && !tap.moved && Date.now() - tap.t < 600) onTap(e.clientX, e.clientY);
+  if (ptrs.size === 1) {
+    endToolDrag();
+    if (tap && !tap.moved && Date.now() - tap.t < 600) onTap(e.clientX, e.clientY);
+  }
   ptrs.delete(e.pointerId);
   if (ptrs.size < 2) pinch = null;
   if (ptrs.size === 0) tap = null;
 }
 cv.addEventListener('pointerup', up);
-cv.addEventListener('pointercancel', e => { ptrs.delete(e.pointerId); pinch = null; tap = null; });
+cv.addEventListener('pointercancel', e => { endToolDrag(); ptrs.delete(e.pointerId); pinch = null; tap = null; });
 cv.addEventListener('wheel', e => { e.preventDefault(); zoomAt({x: e.clientX, y: e.clientY}, e.deltaY < 0 ? 1.12 : 0.89); }, {passive: false});
 
-function toWorld(sx, sy) { return [(sx - view.x) / view.s, (sy - view.y) / view.s]; }
 function onTap(sx, sy) {
   if (!A || !F) return;
-  const [x, y] = toWorld(sx, sy);
+  const [x, y] = toWorld(sx, sy), xs = x.toFixed(1), ys = y.toFixed(1);
   if (tool === 'insert' && chosen) {
-    const r = cmd(`spawn ${chosen.i} ${x.toFixed(1)} ${y.toFixed(1)}`);
+    const r = cmd(`spawn ${chosen.i} ${xs} ${ys}`);
     banner(r.error ? r.error : `${chosen.n} inserido`);
     return;
   }
-  const ins = cmd(`pick ${x.toFixed(1)} ${y.toFixed(1)} ${(16 / view.s).toFixed(2)}`);
+  if (tool === 'detritus') { cmd(`detritus ${xs} ${ys}`); return; }
+  if (tool === 'remove') { cmd(`remove ${xs} ${ys}`); return; }
+  if (tool === 'lyse') { cmd(`lyse ${xs} ${ys}`); return; }
+  if (DRAG_TOOLS.includes(tool)) return;
+  const ins = cmd(`pick ${xs} ${ys} ${(16 / view.s).toFixed(2)}`);
   if (ins.valid) { setTool('info'); showInfo(ins); }
   else { closeSheets(); selAt = null; if (tool === 'info') banner('Nada aqui. Toca num organismo.'); }
 }
 
 // ---------- ficha ----------
 let infoOpen = false;
+function addBtn(parent, text, fn, acc) {
+  const b = document.createElement('button'); b.className = 'btn' + (acc ? ' acc' : ''); b.textContent = text; b.onclick = fn; parent.appendChild(b); return b;
+}
 function showInfo(ins) {
   const el = $('info'); el.innerHTML = '';
   const h = document.createElement('h2'); h.textContent = ins.title + (ins.dead ? ' (morreu)' : ''); el.appendChild(h);
@@ -220,33 +349,75 @@ function showInfo(ins) {
     });
     el.appendChild(d);
   });
+  const bx = document.createElement('div');
+  addBtn(bx, '🎮 Controlar este ser', () => {
+    const r = cmd('control');
+    if (r.ok) { startControl(); closeSheets(); banner('A controlar. Usa o joystick.'); }
+    else banner(r.error || 'Só se controlam células.');
+  }, true);
+  addBtn(bx, 'Fechar', () => { closeSheets(); selAt = null; });
+  el.appendChild(bx);
   selAt = ins.at; selR = ins.radius || 10;
   openSheet('info'); infoOpen = true;
 }
 setInterval(() => {
   if (!infoOpen || !A) return;
   const ins = cmd('info');
-  if (ins.valid) { const sc = $('info').scrollTop; showInfo(ins); $('info').scrollTop = sc; }
-}, 800);
+  if (ins.valid) {
+    const el = $('info'), sc = el.scrollTop;
+    const keep = el.querySelectorAll('.btn').length;
+    showInfo(ins); el.scrollTop = sc; void keep;
+  }
+}, 1200);
 
 // ---------- ferramentas / folhas ----------
-function closeSheets() { document.querySelectorAll('.sheet').forEach(s => s.classList.remove('open')); infoOpen = false; }
-function openSheet(id) { document.querySelectorAll('.sheet').forEach(s => s.classList.toggle('open', s.id === id)); if (id !== 'info') infoOpen = false; }
+const TOOLS = [
+  ['stir', '🌀', 'Mexer a água', 'Arrasta o dedo para mexer a água'],
+  ['grab', '🤏', 'Agarrar membrana', 'Toca numa célula e arrasta para esticar a membrana'],
+  ['ink', '🖋', 'Pingar tinta', 'Arrasta para pingar tinta (mostra as correntes)'],
+  ['detritus', '🍂', 'Largar detritos', 'Toca para largar detritos'],
+  ['remove', '🗑', 'Retirar célula', 'Toca numa célula para a retirar'],
+  ['lyse', '💥', 'Fazer rebentar', 'Toca numa célula para a fazer rebentar'],
+];
+function closeSheets() { document.querySelectorAll('.sheet').forEach(s => s.classList.remove('open')); infoOpen = false; statsOpen = false; }
+function openSheet(id) {
+  document.querySelectorAll('.sheet').forEach(s => s.classList.toggle('open', s.id === id));
+  if (id !== 'info') infoOpen = false;
+  if (id !== 'stats') statsOpen = false;
+}
+let bannerPinned = false;
 function setTool(t) {
   tool = t;
   $('bMove').classList.toggle('on', t === 'view');
   $('bInfo').classList.toggle('on', t === 'info');
   $('bCat').classList.toggle('on', t === 'insert');
-  if (t !== 'insert') $('banner').style.display = 'none';
+  $('bTools').classList.toggle('on', TOOLS.some(x => x[0] === t));
+  document.querySelectorAll('.tool').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  if (t !== 'insert' && !TOOLS.some(x => x[0] === t)) { $('banner').style.display = 'none'; bannerPinned = false; }
 }
 let bt = 0;
-function banner(txt) {
-  const b = $('banner'); b.textContent = txt; b.style.display = 'block';
-  clearTimeout(bt); bt = setTimeout(() => { if (tool !== 'insert') b.style.display = 'none'; }, 2200);
+function banner(txt, pin) {
+  const b = $('banner'); b.textContent = txt; b.style.display = 'block'; bannerPinned = !!pin;
+  clearTimeout(bt);
+  if (!pin) bt = setTimeout(() => { if (tool !== 'insert' && !bannerPinned) b.style.display = 'none'; }, 2400);
 }
 $('bMove').onclick = () => { setTool('view'); closeSheets(); selAt = null; };
 $('bInfo').onclick = () => { setTool('info'); closeSheets(); banner('Toca num organismo para ver a ficha'); };
 $('bPause').onclick = () => { cmd('pause ' + (paused ? 0 : 1)); };
+$('speed').onclick = () => { const n = F ? (F.speed >= 4 ? 1 : F.speed * 2) : 1; cmd('speed ' + n); };
+
+// grade de ferramentas
+(function () {
+  const g = $('toolgrid');
+  TOOLS.forEach(([id, ic, name, help]) => {
+    const b = document.createElement('button'); b.className = 'tool'; b.dataset.t = id;
+    b.innerHTML = `<b>${ic}</b>${name}`;
+    b.onclick = () => { setTool(id); closeSheets(); banner(help, true); };
+    g.appendChild(b);
+  });
+})();
+$('bTools').onclick = () => { openSheet('tools'); };
+$('bThin').onclick = () => { const r = cmd('thin 0.1'); banner(`Ralear: ${r.removed || 0} seres saíram`); closeSheets(); };
 
 // catálogo
 let catalog = null, cat = 'Todos';
@@ -258,7 +429,7 @@ function renderCatalog() {
   const list = $('list'); list.innerHTML = '';
   catalog.filter(x => (cat === 'Todos' || x.c === cat) && (!q || x.n.toLowerCase().includes(q))).forEach(x => {
     const b = document.createElement('button'); b.className = 'item'; b.textContent = x.n;
-    b.onclick = () => { chosen = x; setTool('insert'); closeSheets(); const bn = $('banner'); bn.textContent = `Toca na placa para inserir: ${x.n}`; bn.style.display = 'block'; };
+    b.onclick = () => { chosen = x; setTool('insert'); closeSheets(); banner(`Toca na placa para inserir: ${x.n}`, true); };
     list.appendChild(b);
   });
 }
@@ -294,6 +465,87 @@ $('bMed').onclick = () => {
   setTool('view'); openSheet('medium');
 };
 $('reset').onclick = () => { cmd('reset'); fitted = false; selAt = null; closeSheets(); banner('Placa reiniciada'); };
+
+// estatísticas
+let statsOpen = false;
+const OBS = {
+  apoptoses: 'Apoptoses (células animais)', chytridInfections: 'Infeções por quitrídios', chytridReleases: 'Libertações de zoósporos (quitrídios)',
+  buds: 'Gemulações', colonyReleases: 'Colónias libertadas', filamentDivisions: 'Divisões de filamento', phageLyses: 'Lises por fagos',
+  nitrogenFixed: 'Nitrogénio fixado (pmol)', bdelloBursts: 'Rebentamentos de Bdellovibrio', quorumSwitches: 'Ativações de quorum sensing',
+  toxinKills: 'Mortes por toxina', zoospores: 'Zoósporos libertados', zoosporesSettled: 'Zoósporos fixados',
+  restingFormed: 'Esporângios de resistência formados', restingGerminated: 'Esporângios de resistência germinados',
+  lichenLinks: 'Algas ligadas a fungos', physarumFusions: 'Fusões de Physarum', sclerotiaFormed: 'Esclerócios formados', sclerotiaGerminated: 'Esclerócios acordados',
+};
+function renderStats() {
+  const s = cmd('stats'), box = $('statbody'); if (!s || s.cells === undefined) return;
+  box.innerHTML = '';
+  const add = (t, rows) => {
+    const sec = document.createElement('div'); sec.className = 'sec';
+    const h = document.createElement('h3'); h.textContent = t; sec.appendChild(h);
+    rows.forEach(([a, b]) => { const r = document.createElement('div'); r.className = 'ln'; const x = document.createElement('span'), y = document.createElement('span'); x.textContent = a; y.textContent = b; r.appendChild(x); r.appendChild(y); sec.appendChild(r); });
+    box.appendChild(sec);
+  };
+  add('Na placa', [['Células', s.cells], ['Bactérias', s.bacteria], ['Bdellovibrio livres', s.bdello], ['Detritos', s.detritus], ['Partículas de tinta', s.ink], ['Minerais', s.mineral]]);
+  add('Tempo', [['Tempo simulado', s.time.toFixed(1) + ' s'], ['Horas de laboratório', s.hours.toFixed(2) + ' h']]);
+  const rows = Object.keys(OBS).filter(k => s.obs && s.obs[k] > 0).map(k => [OBS[k], k === 'nitrogenFixed' ? s.obs[k].toFixed(1) : s.obs[k]]);
+  add('Acontecimentos', rows.length ? rows : [['Ainda nada a registar', '']]);
+}
+$('bStats').onclick = () => { openSheet('stats'); statsOpen = true; renderStats(); };
+setInterval(() => { if (statsOpen && A) renderStats(); }, 1500);
+
+// glossário
+let gloss = null;
+function renderGloss() {
+  const q = $('gq').value.trim().toLowerCase(), list = $('glist'); list.innerHTML = '';
+  gloss.filter(x => !q || x.t.toLowerCase().includes(q)).forEach(x => {
+    const b = document.createElement('button'); b.className = 'item'; b.textContent = x.t;
+    const sm = document.createElement('small'); sm.textContent = x.d; sm.style.display = 'none'; b.appendChild(sm);
+    b.onclick = () => { sm.style.display = sm.style.display === 'none' ? 'block' : 'none'; };
+    list.appendChild(b);
+  });
+}
+$('gq').oninput = () => gloss && renderGloss();
+$('bGloss').onclick = () => {
+  if (!gloss) { const r = cmd('glossary'); gloss = Array.isArray(r) ? r : []; }
+  openSheet('gloss'); renderGloss();
+};
+
+// ---------- controlo de um ser (joystick) ----------
+let jx = 0, jy = 0, prop = false, pseu = false;
+function startControl() { controlling = true; $('joy').style.display = 'block'; $('ctl').style.display = 'flex'; }
+function stopControl() {
+  controlling = false; $('joy').style.display = 'none'; $('ctl').style.display = 'none';
+  jx = jy = 0; prop = pseu = false; $('bProp').classList.remove('on'); $('bPseudo').classList.remove('on');
+  cmd('input 0 0 0 0 0 0');
+}
+$('bExit').onclick = stopControl;
+function holdBtn(id, set) {
+  const b = $(id);
+  b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); set(true); b.classList.add('on'); });
+  const off = () => { set(false); b.classList.remove('on'); };
+  b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off);
+}
+holdBtn('bProp', v => prop = v); holdBtn('bPseudo', v => pseu = v);
+(function () {
+  const j = $('joy'), k = $('knob'), R = 62;
+  let id = null;
+  function mv(e) {
+    const r = j.getBoundingClientRect();
+    let dx = e.clientX - (r.left + R), dy = e.clientY - (r.top + R);
+    const m = Math.hypot(dx, dy); if (m > R) { dx *= R / m; dy *= R / m; }
+    k.style.left = (37 + dx) + 'px'; k.style.top = (37 + dy) + 'px';
+    jx = dx / R; jy = -dy / R;
+  }
+  j.addEventListener('pointerdown', e => { id = e.pointerId; j.setPointerCapture(id); mv(e); });
+  j.addEventListener('pointermove', e => { if (e.pointerId === id) mv(e); });
+  const end = e => { if (e.pointerId !== id) return; id = null; k.style.left = '37px'; k.style.top = '37px'; jx = jy = 0; };
+  j.addEventListener('pointerup', end); j.addEventListener('pointercancel', end);
+})();
+setInterval(() => {
+  if (!controlling || !A || !F) return;
+  const [ax, ay] = toWorld(W / 2, H / 2);
+  cmd(`input ${jy.toFixed(2)} ${jx.toFixed(2)} ${prop ? 1 : 0} ${pseu ? 1 : 0} ${ax.toFixed(1)} ${ay.toFixed(1)}`);
+}, 60);
 
 poll(); draw();
 </script>
