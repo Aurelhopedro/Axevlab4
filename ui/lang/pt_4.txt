@@ -1,0 +1,61 @@
+Oedogonium libera una zoospora con una corona de flagelos	Oedogonium liberta um zoósporo com uma coroa de flagelos
+Paramecio mas chico (~130 um). En el cultivo mixto de Gause (1934) desplaza a P. caudatum: exclusion competitiva.	Paramécio mais pequeno (~130 um). Na cultura mista de Gause (1934) desloca P. caudatum: exclusão competitiva.
+Paramilón	Paramilo
+Pared gramnegativa	Parede gram-negativa
+Pared grampositiva	Parede gram-positiva
+Particula	Partícula
+Particulas de carbono de ~0,2 um: no se mueven solas, asi que muestran como se mueve el agua (corrientes, remolinos de los nadadores).	Partículas de carbono de ~0,2 um: não se movem sozinhas, por isso mostram como se move a água (correntes, remoinhos dos nadadores).
+Physarum (moho mucilaginoso, no es un hongo)	Physarum (bolor mucilaginoso, não é um fungo)
+Physarum fusiona dos tubos: la red es una sola celula	Physarum funde dois tubos: a rede é uma só célula
+Physarum polycephalum (moho mucilaginoso)	Physarum polycephalum (bolor mucilaginoso)
+Physarum se endurece en esclerocio por hambre	Physarum endurece em esclerócio por fome
+Plasmodio	Plasmódio
+Plasmodio endurecido y dormido	Plasmódio endurecido e adormecido
+Plasmodios	Plasmódios
+Poblacion	População
+Poblaciones	Populações
+Población	População
+Quiste	Quisto
+Quitridios (grupos)	Quitrídios (grupos)
+Quimica	Química
+Quimiotaxis	Quimiotaxia
+Ramificacion	Ramificação
+Reacción de evitación	Reação de evitação
+Red	Rede
+Reproduccion	Reprodução
+Reserva sin invertir	Reserva por investir
+Respiracion	Respiração
+Respiración celular	Respiração celular
+Rhizophydium (quitridio)	Rhizophydium (quitrídio)
+Se come a Cyclotella	Come Cyclotella
+Sedimentacion	Sedimentação
+Silice	Sílica
+Sílice	Sílica
+Sílice (Si)	Sílica (Si)
+Spirogyra se divide dentro del filamento	Spirogyra divide-se dentro do filamento
+Suctorio de ~40 um fijo a un tallo, con dos haces de tentaculos que atrapan ciliados y les succionan el citoplasma. Sus crias nacen adentro y salen nadando.	Suctório de ~40 um fixo a um pedúnculo, com dois feixes de tentáculos que apanham ciliados e lhes sugam o citoplasma. As suas crias nascem lá dentro e saem a nadar.
+Suctorio dentro de una lorica triangular sobre un tallo, con dos haces de tentaculos largos que atrapan ciliados al pasar.	Suctório dentro de uma lórica triangular sobre um pedúnculo, com dois feixes de tentáculos longos que apanham ciliados ao passar.
+Suctorio: esfera con tentaculos capitados que se pegan a los ciliados y les succionan el citoplasma.	Suctório: esfera com tentáculos capitados que se colam aos ciliados e lhes sugam o citoplasma.
+Tamano	Tamanho
+Tiempo de duplicación	Tempo de duplicação
+Tinciones	Colorações
+Tinción	Coloração
+Tricoma sin heterocistos (no fija nitrogeno): se desliza rotando sobre su eje, asi que la punta que avanza oscila de lado a lado.	Tricoma sem heterocistos (não fixa nitrogénio): desliza a rodar sobre o seu eixo, por isso a ponta que avança oscila de lado a lado.
+Trompeta azul fija por el pie; su corona de membranelas crea un remolino que trae bacterias y algas.	Trombeta azul fixa pelo pé; a sua coroa de membranelas cria um remoinho que traz bactérias e algas.
+Un esclerocio revive cuando hay comida	Um esclerócio revive quando há comida
+Un esporangio de resistencia germina cuando vuelve la comida	Um esporângio de resistência germina quando a comida volta
+Un hongo liquenizante se une a un alga (simbiosis)	Um fungo liquenizante une-se a uma alga (simbiose)
+Un quitridio infecta un alga	Um quitrídio infeta uma alga
+Una colonia libera colonias hijas	Uma colónia liberta colónias filhas
+Una zoospora se fija y empieza un filamento nuevo	Um zoósporo fixa-se e começa um filamento novo
+Vacuola contractil	Vacúolo contrátil
+Vacuola contráctil	Vacúolo contrátil
+Vacuola digestiva	Vacúolo digestivo
+Vacuolas digestivas	Vacúolos digestivos
+Velocidad	Velocidade
+Virus de bacterias que entra, se multiplica y rompe la bacteria liberando decenas a cientos de fagos nuevos. Las bacterias resistentes aparecen por mutación del receptor.	Vírus de bactérias que entra, se multiplica e rebenta a bactéria libertando dezenas a centenas de fagos novos. As bactérias resistentes aparecem por mutação do recetor.
+Virus de bacterias: se pegan, inyectan su ADN y a la media hora la bacteria estalla liberando ~50 copias. Las resistentes sobreviven.	Vírus de bactérias: colam-se, injetam o seu ADN e, passada meia hora, a bactéria rebenta libertando ~50 cópias. As resistentes sobrevivem.
+Volumen	Volume
+Ya no esta	Já não está
+Zoospora	Zoósporo
+Zoospora de %s	Zoósporo de %s
