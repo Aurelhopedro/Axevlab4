@@ -1,0 +1,297 @@
+Zoosporangios	Zoosporângios
+absorbe materia organica disuelta por la pared	absorve matéria orgânica dissolvida pela parede
+absorbe por el polo anterior (despacio)	absorve pelo polo anterior (devagar)
+ademas se conjuga con otra celula de su especie y de distinto tipo de apareamiento	além disso conjuga-se com outra célula da sua espécie e de tipo de acasalamento diferente
+adherida al fondo por adhesiones focales	aderida ao fundo por adesões focais
+adherida al vidrio: no nada y los filtradores no la alcanzan (las amebas si)	aderida ao vidro: não nada e os filtradores não a alcançam (as amebas sim)
+aerobia	aeróbia
+aerobio	aeróbio
+al agua	à água
+alcanzado: produce violaceina (violeta, toxica)	atingido: produz violaceína (violeta, tóxica)
+almidon verdadero en el cloroplasto: azul-negro	amido verdadeiro no cloroplasto: azul-negro
+anaerobia	anaeróbia
+anaerobia estricta: el O2 la danha	anaeróbia estrita: o O2 prejudica-a
+anaerobio	anaeróbio
+aparato de Golgi	aparelho de Golgi
+aparato de Golgi (cinta junto al nucleo)	aparelho de Golgi (fita junto ao núcleo)
+aparato de Golgi (un dictiosoma)	aparelho de Golgi (um dictiossoma)
+apoyado en el vidrio: ni el agua ni las celulas lo mueven	apoiado no vidro: nem a água nem as células o movem
+arrastre sobre el fondo (lamelipodio)	arrasto sobre o fundo (lamelipódio)
+asentada en el fondo	assente no fundo
+asentada en el fondo: solo la mueven las celulas	assente no fundo: só as células a movem
+ataca con un cuello extensible	ataca com um pescoço extensível
+autotrofa: solo fotosintesis	autotrófica: só fotossíntese
+bacterias y detritos	bactérias e detritos
+bacterias, detritos, 	bactérias, detritos, 
+bajo número de reynolds	baixo número de Reynolds
+bdeloplasto: un Bdellovibrio crece adentro (%.1f h bio)	bdeloplasto: um Bdellovibrio cresce lá dentro (%.1f h bio)
+busca un alga hospedadora	procura uma alga hospedeira
+caeria a ~%.1f um/s (ley de Stokes)%s	cairia a ~%.1f um/s (lei de Stokes)%s
+camina sobre los cirros	caminha sobre os cirros
+caza bacterias	caça bactérias
+celula escamosa	célula escamosa
+celula eucariota: toma solo la contratincion (rosa palido)	célula eucariota: só toma a contracoloração (rosa pálido)
+celula humana adherida	célula humana aderida
+celula vegetal	célula vegetal
+celula vegetal con cloroplastos	célula vegetal com cloroplastos
+ciclo celular: fase %s (%.1f h en la fase)	ciclo celular: fase %s (%.1f h na fase)
+citocinesis	citocinese
+clorofita flagelada	clorófita flagelada
+cloroplasto en copa	cloroplasto em taça
+cloroplastos (giran con la ciclosis)	cloroplastos (rodam com a ciclose)
+cloroplastos pardo-amarillos	cloroplastos castanho-amarelados
+compara la concentracion de ahora con la de hace ~1 s	compara a concentração de agora com a de há ~1 s
+con mas de %.0f uM de materia organica	com mais de %.0f uM de matéria orgânica
+conductividad %.2f (radio ~%.1f um), flujo %.2f del caudal	condutividade %.2f (raio ~%.1f um), fluxo %.2f do caudal
+confluencia	confluência
+conjugando con otra celula (%.0f%%): intercambian material genetico	a conjugar com outra célula (%.0f%%): trocam material genético
+coraza gruesa: no se la puede fagocitar	couraça grossa: não se pode fagocitar
+corriente oral	corrente oral
+crisolaminarina (en una vacuola): no reacciona con el yodo	crisolaminarina (num vacúolo): não reage com o iodo
+cuerpos apoptóticos	corpos apoptóticos
+cultivo continuo	cultura contínua
+dando un giro (tumble)	a dar uma viragem (tumble)
+del agua	da água
+deplasmólisis	deplasmólise
+desconocida (solo se recuerdan las ultimas 64 muertes)	desconhecida (só se lembram as últimas 64 mortes)
+dicotomica: la punta se parte en dos hifas	dicotómica: a ponta parte-se em duas hifas
+dinocarion (cromosomas condensados)	dinocário (cromossomas condensados)
+disparo tricocistos: el depredador retrocede	disparou tricocistos: o predador recua
+dividiendose: el surco estrangula la celula	a dividir-se: o sulco estrangula a célula
+division con tabique y fragmentacion del filamento	divisão com septo e fragmentação do filamento
+dormido hace %.1f h bio	adormecido há %.1f h bio
+dos cloroplastos pardo-oliva	dois cloroplastos castanho-oliva
+duerme hace %.1f h bio	dorme há %.1f h bio
+el ADN del nucleo	o ADN do núcleo
+el estres se paga como mantenimiento extra	o stress paga-se como manutenção extra
+el tubo con mas flujo se ensancha; el que no lleva nada se retrae (Tero 2010)	o tubo com mais fluxo alarga-se; o que não leva nada retrai-se (Tero 2010)
+en apoptosis (%.0f%%): se encoge, burbujea y se partira en cuerpos apoptoticos, sin reventar	em apoptose (%.0f%%): encolhe, forma bolhas e partir-se-á em corpos apoptóticos, sem rebentar
+en ayuno: consume sus reservas (autofagia)	em jejum: consome as suas reservas (autofagia)
+en corrida: nada recto	em corrida: nada a direito
+en quiste	em quisto
+en suspension	em suspensão
+en suspension: sigue el agua con browniano	em suspensão: segue a água com movimento browniano
+enquistada: pared de resistencia y metabolismo minimo	enquistada: parede de resistência e metabolismo mínimo
+enquistamiento	enquistamento
+envolviendo una presa: la membrana avanza por los labios de la copa	a envolver uma presa: a membrana avança pelos lábios da taça
+espora inmovil: la lleva el agua	esporo imóvel: a água leva-o
+estirando el cuello (%.0f um)	a esticar o pescoço (%.0f um)
+euglenido incoloro	euglenóide incolor
+evitación	evitação
+extiende pseudopodos en direcciones al azar	estende pseudópodes em direções ao acaso
+factor limitante	fator limitante
+fagocita: envuelve a la presa con la membrana	fagocita: envolve a presa com a membrana
+fagosoma	fagossoma
+fagosomas	fagossomas
+fagosomas con bacterias	fagossomas com bactérias
+fermenta, sin O2	fermenta, sem O2
+fija al vidrio por un tallo con espasmonema de %.0f um%s	fixa ao vidro por um pedúnculo com espasmonema de %.0f um%s
+fija al vidrio por un tallo de mucilago de %.0f um%s	fixa ao vidro por um pedúnculo de mucilagem de %.0f um%s
+fija al vidrio por un tallo rigido de %.0f um%s	fixa ao vidro por um pedúnculo rígido de %.0f um%s
+ (todavia lo secreta)	 (ainda o secreta)
+fija al vidrio por el pie (una secrecion adhesiva del polo posterior)	fixa ao vidro pelo pé (uma secreção adesiva do polo posterior)
+fijación de nitrógeno	fixação de nitrogénio
+fijación de n₂	fixação de n₂
+fijado y tenido	fixado e corado
+filtra el agua por el surco oral (corriente hacia la boca)	filtra a água pelo sulco oral (corrente em direção à boca)
+fision binaria	fissão binária
+formando un tabique para dividirse	a formar um septo para se dividir
+fotosintética	fotossintética
+fotosintéticas	fotossintéticas
+fototaxis: gira hacia el lado mas iluminado	fototaxia: vira para o lado mais iluminado
+fotótrofa	fototrófica
+fotótrofas	fototróficas
+fraccion	fração
+fragilidad osmótica	fragilidade osmótica
+frustula de silice	frústula de sílica
+frustula de silice: cuesta romperla	frústula de sílica: custa a partir
+gemacion: una yema crece y se separa	gemulação: um gomo cresce e separa-se
+glucogeno: marron rojizo	glicogénio: castanho-avermelhado
+glucólisis aeróbica	glicólise aeróbica
+gramnegativa	gram-negativa
+gramnegativa: pared fina y membrana externa, pierde el cristal violeta y toma la safranina (rosa)	gram-negativa: parede fina e membrana externa, perde o violeta de cristal e toma a safranina (rosa)
+gramnegativas	gram-negativas
+grampositiva	gram-positiva
+grampositiva: pared gruesa de peptidoglicano, retiene el cristal violeta	gram-positiva: parede grossa de peptidoglicano, retém o violeta de cristal
+grampositivas	gram-positivas
+granulos de almidon	grânulos de amido
+granulos de glucogeno	grânulos de glicogénio
+granulos de paramilon	grânulos de paramilo
+granulos de queratohialina	grânulos de queratohialina
+granulos primarios (azurofilos) y secundarios	grânulos primários (azurófilos) e secundários
+granulos y lisosomas	grânulos e lisossomas
+hacia la primera celula	para a primeira célula
+hacia la ultima celula	para a última célula
+hemolizado	hemolisado
+hemolizados	hemolisados
+huye en linea recta de un depredador	foge em linha reta de um predador
+infectada por 	infetada por 
+infectada por quitridios: %zu esporangios sobre la pared (%.1f h bio)	infetada por quitrídios: %zu esporângios sobre a parede (%.1f h bio)
+infectada por un fago (%.1f h bio): estallara	infetada por um fago (%.1f h bio): vai rebentar
+inmovil, apoyado en el vidrio	imóvel, apoiado no vidro
+inmovil, sostenida por el tallo	imóvel, sustentada pelo pedúnculo
+la controlas vos	controlas-a tu
+libera colonias hijas	liberta colónias filhas
+libera microcistina, toxica para quien la come	liberta microcistina, tóxica para quem a come
+libera nutrientes al agua (mas rapido junto a hifas de hongos)	liberta nutrientes na água (mais depressa junto a hifas de fungos)
+limitación	limitação
+manipulando una presa entera (%.1f h bio)	a manipular uma presa inteira (%.1f h bio)
+materia organica disuelta (aminoacidos)	matéria orgânica dissolvida (aminoácidos)
+membrana plasmatica	membrana plasmática
+membrana plasmatica (lamelipodio en el frente)	membrana plasmática (lamelipódio na frente)
+membrana plasmatica (pliegues de queratina)	membrana plasmática (pregas de queratina)
+membrana plasmatica (se despega de la pared en la plasmolisis)	membrana plasmática (descola-se da parede na plasmólise)
+microscopio de campo claro	microscópio de campo claro
+migra sobre el fondo en un paseo al azar persistente	migra sobre o fundo num passeio aleatório persistente
+mitocondrias (pocas)	mitocôndrias (poucas)
+mitocondrias (red tubular)	mitocôndrias (rede tubular)
+nada como telotroco; se fija en %.0f s	nada como telotroco; fixa-se em %.0f s
+nada con giros al azar	nada com viragens ao acaso
+nada con giros al azar; si la comida mejora, gira menos (quimiocinesis)	nada com viragens ao acaso; se a comida melhora, vira menos (quimiocinesia)
+nada hacia objetivos que cambian al azar	nada em direção a alvos que mudam ao acaso
+ninguna (no se mueve sola)	nenhuma (não se move sozinha)
+ninguna: solo casi no crece, busca un alga con su quimiotropismo	nenhuma: sozinho quase não cresce, procura uma alga com o seu quimiotropismo
+ninguno: no fija N2	nenhum: não fixa N2
+no alcanzado: faltan vecinas	não atingido: faltam vizinhas
+no fluye adentro del grano: la corriente lo rodea	não flui para dentro do grão: a corrente contorna-o
+no nada: el tallo la sostiene y la corona ciliar trae comida	não nada: o pedúnculo sustenta-a e a coroa ciliar traz comida
+no se come ni se descompone; hace sombra solo si es opaca	não se come nem se decompõe; faz sombra só se for opaca
+no se divide (celula diferenciada terminal)	não se divide (célula diferenciada terminal)
+nucleo (contra la pared)	núcleo (encostado à parede)
+nucleo (tapado por los cloroplastos)	núcleo (tapado pelos cloroplastos)
+nucleo chico	núcleo pequeno
+nucleo multilobulado (3-5 lobulos)	núcleo multilobulado (3-5 lóbulos)
+palintomia: se divide en 4 hijas	palintomia: divide-se em 4 filhas
+parada brusca	paragem brusca
+paramilon: no reacciona con el yodo	paramilo: não reage com o iodo
+pared de celulosa	parede de celulose
+pared de glicoproteinas	parede de glicoproteínas
+pared de glucano y manano	parede de glucano e manano
+pared gruesa de levadura: se tine como grampositiva (violeta)	parede grossa de levedura: cora como gram-positiva (violeta)
+pelicula estriada	película estriada
+persigue a una presa que detecta	persegue uma presa que deteta
+pirenoides con almidon	pirenoides com amido
+plastos dorados	plastos dourados
+queda quieta	fica quieta
+quiescencia	quiescência
+quiescente (G0): rodeada de vecinas (inhibicion por contacto)	quiescente (G0): rodeada de vizinhas (inibição por contacto)
+quiescente (G0): sin factores de crecimiento del suero no pasa el punto de restriccion	quiescente (G0): sem fatores de crescimento do soro não passa o ponto de restrição
+quistes	quistos
+reaccion de evitacion: choco con algo y retrocede (mecanorrecepcion)	reação de evitação: chocou com algo e recua (mecanorrecepção)
+reaccion de evitacion: retrocede y gira ante un depredador cercano	reação de evitação: recua e vira perante um predador próximo
+reacción de evitación	reação de evitação
+resistente a los fagos	resistente aos fagos
+respiración	respiração
+reticulo endoplasmico	retículo endoplasmático
+reticulo endoplasmico rugoso	retículo endoplasmático rugoso
+ribosomas 80S	ribossomas 80S
+saciada: no persigue presas	saciada: não persegue presas
+se descompone	decompõe-se
+se desliza por el rafe, con inversiones de sentido	desliza pelo rafe, com inversões de sentido
+se esperan	esperam-se
+se ve al microscopio	vê-se ao microscópio
+sigue el agua	segue a água
+sigue el agua mas un browniano (Stokes-Einstein)	segue a água mais um movimento browniano (Stokes-Einstein)
+simplificacion: los gases y nutrientes disueltos lo atraviesan	simplificação: os gases e nutrientes dissolvidos atravessam-no
+sin datos propios: usa los valores generales del metabolismo	sem dados próprios: usa os valores gerais do metabolismo
+sin eventos especiales	sem eventos especiais
+sin licencia	sem licença
+sin movimiento propio	sem movimento próprio
+solo en la vista de modelo	só na vista de modelo
+sube el gradiente de materia organica	sobe o gradiente de matéria orgânica
+succiona a sus presas con tentaculos	suga as suas presas com tentáculos
+sujeta por los tentaculos de un suctorio, que le drena biomasa	presa pelos tentáculos de um suctório, que lhe drena biomassa
+surco oral	sulco oral
+tambien libera zoosporas nadadoras que se fijan y forman filamentos nuevos	também liberta zoósporos nadadores que se fixam e formam filamentos novos
+tasa de aclaramiento	taxa de depuração
+tasa de dilución	taxa de diluição
+teca de placas de celulosa	teca de placas de celulose
+tiempo de manipulación	tempo de manipulação
+tipo de apareamiento	tipo de acasalamento
+tipos de apareamiento	tipos de acasalamento
+toca a otras celulas en el %.0f%% de su borde%s	toca noutras células em %.0f%% do seu bordo%s
+todavía no la viste	ainda não a viste
+traga presas enteras por el polo anterior	engole presas inteiras pelo polo anterior
+trampa de acido (Jennings): vuelve a la zona con mas CO2	armadilha de ácido (Jennings): volta à zona com mais CO2
+tu celula	a tua célula
+tu linaje	a tua linhagem
+un alga: nada hacia la mas cercana (quimiotaxis)	uma alga: nada em direção à mais próxima (quimiotaxia)
+un sustrato donde germinar	um substrato onde germinar
+vacuola contractil	vacúolo contrátil
+vacuolas con madera	vacúolos com madeira
+vacuolas contractiles	vacúolos contráteis
+vacuolas contráctiles	vacúolos contráteis
+vacuolas digestivas	vacúolos digestivos
+vacuolas digestivas y lisosomas (acidos)	vacúolos digestivos e lisossomas (ácidos)
+vacuolas digestivas (bacterias)	vacúolos digestivos (bactérias)
+zoospora: nada con su corona de flagelos ~%.1f h bio y despues se fija	zoósporo: nada com a sua coroa de flagelos ~%.1f h bio e depois fixa-se
+Óxido de hierro	Óxido de ferro
+Óxidos de hierro: opacos y pardo rojizos, hacen sombra. Dan su color al barro y al suelo.	Óxidos de ferro: opacos e castanho-avermelhados, fazem sombra. Dão a sua cor à lama e ao solo.
+Dinoflagelado de ~50 um con una teca de placas de celulosa y un surco en la cintura. El flagelo del surco lo hace girar mientras avanza: nada en helice.	Dinoflagelado de ~50 um com uma teca de placas de celulose e um sulco na cintura. O flagelo do sulco faz com que gire enquanto avança: nada em hélice.
+se contrajo entera (mionemas, Ca2+) y se vuelve a extender de a poco	contraiu-se inteira (mionemas, Ca2+) e volta a estender-se aos poucos
+salta: los cirros la lanzan varios cuerpos de largo en un instante	salta: os cirros lançam-na vários corpos de comprimento num instante
+respuesta fobica: un cambio brusco (luz, corriente) la hace retroceder y girar	resposta fóbica: uma mudança brusca (luz, corrente) faz com que recue e vire
+paralizada por toxicistos (%.1f h bio)	paralisada por toxicistos (%.1f h bio)
+Ciliado cazador de ~250 um con una trompa larga cargada de toxicistos: golpea a otros ciliados, los paraliza y los traga enteros.	Ciliado caçador de ~250 um com uma tromba longa carregada de toxicistos: bate noutros ciliados, paralisa-os e engole-os inteiros.
+Ciliado de ~150 um con una boca enorme que traga otros ciliados enteros. Suelta una senal quimica que hace crecer alas defensivas a Euplotes.	Ciliado de ~150 um com uma boca enorme que engole outros ciliados inteiros. Solta um sinal químico que faz crescer asas defensivas a Euplotes.
+Hipotrico que camina sobre cirros. Si huele a su depredador Lembadion, le crecen alas laterales que lo hacen demasiado ancho para ser tragado.	Hipotríquio que caminha sobre cirros. Se cheira o seu predador Lembadion, crescem-lhe asas laterais que o tornam demasiado largo para ser engolido.
+Ciliado que cambia de forma: come bacterias, pero si huele a otros ciliados se vuelve un macrostoma de boca enorme y se los come.	Ciliado que muda de forma: come bactérias, mas se cheira outros ciliados torna-se um macróstoma de boca enorme e come-os.
+Flagelado dorado de ~10 um que fotosintetiza y ademas come bacterias y algas chicas: un mixotrofo.	Flagelado dourado de ~10 um que faz fotossíntese e também come bactérias e algas pequenas: um mixótrofo.
+forma inducida: %s (%.0f%%)	forma induzida: %s (%.0f%%)
+atrapa presas con los axopodios y las envuelve enteras	apanha presas com os axópodes e envolve-as inteiras
+perfora la pared de un alga y le vacia el protoplasto	perfura a parede de uma alga e esvazia-lhe o protoplasto
+Heliozoo: una esfera espumosa de ~45 um erizada de axopodios finos y rigidos. Flota y lo que los toca queda pegado y es arrastrado hasta el cuerpo, que lo envuelve.	Heliozoário: uma esfera espumosa de ~45 um eriçada de axópodes finos e rígidos. Flutua e o que os toca fica colado e é arrastado até ao corpo, que o envolve.
+Ameba anaranjada de ~40 um que se pega a las algas filamentosas, les abre un agujero en la pared y les sorbe el contenido.	Ameba alaranjada de ~40 um que se cola às algas filamentosas, abre-lhes um buraco na parede e sorve-lhes o conteúdo.
+%zu: celulas de resistencia (se forman sin fosforo y germinan cuando vuelve)	%zu: células de resistência (formam-se sem fósforo e germinam quando volta)
+Bacteria gigante en helice (~25 um), con un haz de flagelos en cada polo: invierte el sentido en vez de girar. Es microaerofila: se junta en una banda donde el O2 es bajo (aerotaxis).	Bactéria gigante em hélice (~25 um), com um feixe de flagelos em cada polo: inverte o sentido em vez de virar. É microaerófila: junta-se numa banda onde o O2 é baixo (aerotaxia).
+Coanoflagelado de ~6 um: un flagelo rodeado por un collar de microvellosidades que filtra bacterias. Pariente unicelular de los animales.	Coanoflagelado de ~6 um: um flagelo rodeado por um colar de microvilosidades que filtra bactérias. Parente unicelular dos animais.
+Dinoflagelado marino de ~45 um que emite un destello azul cuando el agua se agita, sobre todo de noche: su reloj interno regula cuanto brilla.	Dinoflagelado marinho de ~45 um que emite um clarão azul quando a água se agita, sobretudo à noite: o seu relógio interno regula quanto brilha.
+Paramecio verde lleno de algas Chlorella que viven adentro y le pasan azucar con la luz: con luz puede crecer casi sin comer.	Paramécio verde cheio de algas Chlorella que vivem lá dentro e lhe passam açúcar com a luz: com luz pode crescer quase sem comer.
+Ciliado rojo de ~30 um que roba los cloroplastos de las criptofitas que come y fotosintetiza con ellos unas semanas. Se mueve a saltos.	Ciliado vermelho de ~30 um que rouba os cloroplastos das criptófitas que come e faz fotossíntese com eles durante umas semanas. Move-se aos saltos.
+Paramecio 'killer': sus bacterias endosimbiontes sueltan cuerpos R al agua que matan a los paramecios sensibles que los comen.	Paramécio 'killer': as suas bactérias endossimbiontes soltam corpos R na água que matam os paramécios sensíveis que os comem.
+Peritrico colonial: un arbolito de tallos ramificados con un zooide en cada punta. Todo el arbol se contrae junto, porque el espasmonema corre por todas las ramas.	Peritríquio colonial: uma arvorezinha de pedúnculos ramificados com um zoóide em cada ponta. A árvore toda contrai-se junta, porque o espasmonema corre por todos os ramos.
+Peritrico colonial de tallos ramificados como Zoothamnium, pero cada rama tiene su propio resorte: los zooides se contraen de a uno.	Peritríquio colonial de pedúnculos ramificados como Zoothamnium, mas cada ramo tem a sua própria mola: os zoóides contraem-se um a um.
+Diatomea en aguja que vive en colonias: las celulas, pegadas de costado, se deslizan una sobre otra y la colonia se estira y se cierra como una regla de carpintero.	Diatomácea em agulha que vive em colónias: as células, coladas de lado, deslizam umas sobre as outras e a colónia estica-se e fecha-se como uma régua de carpinteiro.
+Ameba de ~30 um del suelo y el agua, con seudopodos finos en espina. Come bacterias y levaduras, y forma quistes muy resistentes.	Ameba de ~30 um do solo e da água, com pseudópodes finos em espinho. Come bactérias e leveduras, e forma quistos muito resistentes.
+agregacion: sigue el frente de la onda de AMPc hacia el centro	agregação: segue a frente da onda de AMPc em direção ao centro
+Ameba social de ~10 um. Cuando se queda sin bacterias, se comunica con pulsos de AMPc que se propagan en ondas y miles de amebas se juntan en corrientes hacia un centro.	Ameba social de ~10 um. Quando fica sem bactérias, comunica por pulsos de AMPc que se propagam em ondas e milhares de amebas juntam-se em correntes para um centro.
+Gameto masculino: una cabeza oval de ~4 um con el nucleo haploide y el acrosoma, y una cola de ~50 um que lo empuja desde atras. No come ni se divide: vive de la fructosa del semen. Al morir deja de nadar y queda entero e inmovil.	Gâmeta masculino: uma cabeça oval de ~4 um com o núcleo haploide e o acrossoma, e uma cauda de ~50 um que o empurra por trás. Não come nem se divide: vive da frutose do sémen. Ao morrer deixa de nadar e fica inteiro e imóvel.
+Celula humana que nada con un flagelo	Célula humana que nada com um flagelo
+muerta: inmovil y entera, sin desarmarse (su membrana ya no excluye colorantes vitales como la eosina)	morta: imóvel e inteira, sem se desfazer (a sua membrana já não exclui corantes vitais como a eosina)
+edad (pierde la motilidad)	idade (perde a motilidade)
+nucleo haploide (cromatina compactada por protaminas)	núcleo haploide (cromatina compactada por protaminas)
+acrosoma (enzimas para atravesar la zona pelucida)	acrossoma (enzimas para atravessar a zona pelúcida)
+vaina mitocondrial de la pieza intermedia (~50-75 mitocondrias en helice)	bainha mitocondrial da peça intermédia (~50-75 mitocôndrias em hélice)
+flagelo: pieza intermedia, principal y terminal (axonema 9+2)	flagelo: peça intermédia, principal e terminal (axonema 9+2)
+acrosoma	acrossoma
+cabeza afinada	cabeça afilada
+cabeza amorfa	cabeça amorfa
+cabeza chica	cabeça pequena
+cabeza grande	cabeça grande
+cabeza piriforme	cabeça piriforme
+cabeza redonda (sin acrosoma)	cabeça redonda (sem acrossoma)
+capacitado (puede hacer la reaccion acrosomica)	capacitado (pode fazer a reação acrossómica)
+capacitado e hiperactivado: batido amplio y asimetrico, trayectoria en estrella	capacitado e hiperativado: batimento amplo e assimétrico, trajetória em estrela
+capacitandose (%.0f%%): el bicarbonato y la albumina cambian su membrana	a capacitar-se (%.0f%%): o bicarbonato e a albumina mudam a sua membrana
+cola enrollada	cauda enrolada
+cuello doblado	pescoço dobrado
+gota citoplasmatica	gota citoplasmática
+hiperactivación	hiperativação
+inmóviles	imóveis
+no progresivo: bate pero no avanza (da vueltas en el lugar)	não progressivo: bate mas não avança (dá voltas no mesmo sítio)
+no progresivos	não progressivos
+progresivo: nada a %.0f%% de la rapidez media de la muestra	progressivo: nada a %.0f%% da velocidade média da amostra
+reaccion acrosomica hecha: libero las enzimas del acrosoma	reação acrossómica feita: libertou as enzimas do acrossoma
+reacción acrosómica	reação acrossómica
+sin energia (sin fructosa ni reservas): deja de batir; vuelve a nadar si recupera sustrato	sem energia (sem frutose nem reservas): deixa de bater; volta a nadar se recuperar substrato
+viva pero inmovil: no bate (la membrana sigue intacta: excluye la eosina)	viva mas imóvel: não bate (a membrana continua intacta: exclui a eosina)
+ (rigidas, de la pared)	 (rígidas, da parede)
+%d %s de hasta %ld um	%d %s até %ld um
+cuerno	corno
+cuernos	cornos
+espina	espinho
+espinas	espinhos
+brazo	braço
+brazos	braços
+setas	cerdas
+con alas	com asas
